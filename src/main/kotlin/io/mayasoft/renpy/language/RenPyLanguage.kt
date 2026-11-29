@@ -9,5 +9,6 @@ import com.intellij.lang.Language
  * parsers and language-specific editor functionality with Ren'Py.
  */
 object RenPyLanguage : Language("RenPy") {
+    @Suppress("unused")
     private fun readResolve(): Any = RenPyLanguage
 }
