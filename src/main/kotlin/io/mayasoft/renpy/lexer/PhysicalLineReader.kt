@@ -26,7 +26,7 @@ object PhysicalLineReader {
                 val contentEnd = i
 
                 // If line end is CRLF we need to skip two characters, otherwise 1.
-                if (source[i] == '\r' && i > source.length && source[i + 1] == '\n')
+                if (source[i] == '\r' && i + 1 < source.length && source[i + 1] == '\n')
                     i += 2
                 else
                     i++

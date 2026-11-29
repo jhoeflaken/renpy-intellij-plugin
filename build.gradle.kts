@@ -22,24 +22,34 @@ repositories {
 
 // Read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html
 dependencies {
-    testImplementation(libs.junit)
+    testImplementation(kotlin("test-junit"))
+    testImplementation("junit:junit:4.13.2")
 
-    // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
+    // --------------------------------------------------
+    // IntelliJ Platform
+    // --------------------------------------------------
+
     intellijPlatform {
         pycharm("2026.3")
+
+        // IntelliJ Platform test framework
         testFramework(TestFrameworkType.Platform)
 
-        // Add plugin dependencies for compilation here, for example:
+        // Python plugin, needed for Ren'Py/Python integration
         bundledModule("com.intellij.modules.python")
     }
 }
 
-tasks.generateLexer {
-    sourceFile.set(file("src/main/grammars/RenpyLexer.flex"))
-    targetOutputDir.set(file("src/main/gen/io/mayasoft/renpy/language/lexer"))
-    purgeOldFiles.set(true)
-}
+//tasks.generateLexer {
+//    sourceFile.set(file("src/main/grammars/RenpyLexer.flex"))
+//    targetOutputDir.set(file("src/main/gen/io/mayasoft/renpy/language/lexer"))
+//    purgeOldFiles.set(true)
+//}
 
-tasks.compileKotlin {
-    dependsOn(tasks.generateLexer)
+//tasks.compileKotlin {
+//    dependsOn(tasks.generateLexer)
+//}
+
+tasks.test {
+    useJUnitPlatform()
 }

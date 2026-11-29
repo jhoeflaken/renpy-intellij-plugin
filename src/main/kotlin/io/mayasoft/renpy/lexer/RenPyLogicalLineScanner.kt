@@ -144,22 +144,31 @@ class RenPyLogicalLineScanner {
                     // Escaping is processed before looking for a closing quote,
                     // so an escaped quote cannot terminate the string.
                     if (escaped) {
-                        escaped = false; i++; continue
+                        escaped = false
+                        i++
+                        continue
                     }
 
                     if (c == '\\') {
-                        escaped = true; i++; continue
+                        escaped = true
+                        i++
+                        continue
                     }
 
                     // A triple-quoted string closes only on three consecutive
                     // copies of its opening quote. A normal string closes on
                     // the next unescaped matching quote.
                     if (triple && (c == quote) && ((i + 2) < s.length) && (s[i + 1] == quote) && (s[i + 2] == quote)) {
-                        quote = null; triple = false; i += 3; continue
+                        quote = null
+                        triple = false
+                        i += 3
+                        continue
                     }
 
                     if (!triple && c == quote) {
-                        quote = null; i++; continue
+                        quote = null
+                        i++
+                        continue
                     }
 
                     i++; continue
@@ -170,10 +179,13 @@ class RenPyLogicalLineScanner {
                 // only when it is not inside a quoted string.
                 when (c) {
                     '#' -> {
-                        commentAt = i; break
+                        commentAt = i
+                        break
                     }
                     '\'', '"' -> {
-                        quote = c; stringOffset = absolute; stringLine = lineNumber
+                        quote = c
+                        stringOffset = absolute
+                        stringLine = lineNumber
                         triple = i + 2 < s.length && s[i + 1] == c && s[i + 2] == c
                         i += if (triple) 3 else 1
                     }
