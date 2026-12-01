@@ -14,11 +14,28 @@ import io.mayasoft.renpy.language.RenpyFileType
 import io.mayasoft.renpy.psi.RenPyImageDeclaration
 import io.mayasoft.renpy.psi.RenPyImageStatement
 
+/**
+ * Utility service for discovering, normalizing, and resolving Ren'Py media assets (images and audio).
+ *
+ * Ren'Py features an automatic image naming convention where filenames in `game/images/` are converted
+ * into space-separated image names and tags. For example:
+ * - `game/images/eileen_happy.png` -> `eileen happy` (image name `eileen`, tag `happy`)
+ * - `game/images/bg/room.jpg` -> `bg room`
+ *
+ * This utility provides:
+ * 1. Image and audio file discovery across standard media extensions (`.png`, `.webp`, `.ogg`, `.mp3`, etc.).
+ * 2. Bi-directional mapping between file system paths and Ren'Py script image names ([toRenPyImageName]).
+ * 3. Poly-variant resolution for `scene`, `show`, `hide`, `image`, `play`, and `voice` statements.
+ * 4. Image declaration discovery (`image <name> = ...`) across `.rpy` files.
+ */
 object RenPyAssetUtil {
 
     val IMAGE_EXTENSIONS = setOf("png", "jpg", "jpeg", "webp", "bmp", "svg", "avif")
     val AUDIO_EXTENSIONS = setOf("ogg", "mp3", "opus", "wav", "flac", "aac", "m4a")
 
+    /**
+     * Finds all image files in the project matching supported image extensions.
+     */
     fun findAllImageFiles(project: Project): List<VirtualFile> {
         val scope = GlobalSearchScope.projectScope(project)
         val files = mutableListOf<VirtualFile>()
@@ -28,6 +45,9 @@ object RenPyAssetUtil {
         return files
     }
 
+    /**
+     * Finds all audio files in the project matching supported audio extensions.
+     */
     fun findAllAudioFiles(project: Project): List<VirtualFile> {
         val scope = GlobalSearchScope.projectScope(project)
         val files = mutableListOf<VirtualFile>()
@@ -39,8 +59,8 @@ object RenPyAssetUtil {
 
     /**
      * Converts a file to its auto-generated Ren'Py image name.
-     * E.g., game/images/eileen_happy.png -> "eileen happy"
-     *       game/images/bg room.jpg -> "bg room"
+     * E.g., `game/images/eileen_happy.png` -> `"eileen happy"`
+     *       `game/images/bg room.jpg` -> `"bg room"`
      */
     fun toRenPyImageName(file: VirtualFile): String {
         val path = file.path.replace('\\', '/')
@@ -53,6 +73,9 @@ object RenPyAssetUtil {
         return cleanPath.replace('/', ' ').replace('_', ' ').trim()
     }
 
+    /**
+     * Finds explicit image declarations (`image <name> = ...`) across all project `.rpy` files.
+     */
     fun findImageDeclarations(project: Project): List<RenPyImageDeclaration> {
         val declarations = mutableListOf<RenPyImageDeclaration>()
         val psiManager = PsiManager.getInstance(project)
@@ -68,6 +91,10 @@ object RenPyAssetUtil {
         return declarations
     }
 
+    /**
+     * Resolves an image name or relative path to its target [PsiElement] (either a [PsiFile] on disk
+     * or a [RenPyImageDeclaration] in script).
+     */
     fun resolveImage(project: Project, nameOrPath: String): PsiElement? {
         val clean = nameOrPath.trim('"', '\'', ' ', '\t')
         if (clean.isEmpty()) return null
@@ -103,6 +130,9 @@ object RenPyAssetUtil {
         return null
     }
 
+    /**
+     * Resolves an audio track name or relative path (e.g., `"audio/bgm.ogg"`) to its corresponding [PsiFile].
+     */
     fun resolveAudio(project: Project, nameOrPath: String): PsiFile? {
         val clean = nameOrPath.trim('"', '\'', ' ', '\t')
         if (clean.isEmpty()) return null
@@ -129,6 +159,9 @@ object RenPyAssetUtil {
         return null
     }
 
+    /**
+     * Returns a set of all valid image candidate names for code autocompletion.
+     */
     fun getAllImageNames(project: Project): Set<String> {
         val names = linkedSetOf<String>()
         for (file in findAllImageFiles(project)) {
@@ -141,6 +174,9 @@ object RenPyAssetUtil {
         return names
     }
 
+    /**
+     * Returns a set of all valid audio candidate paths for code autocompletion.
+     */
     fun getAllAudioPaths(project: Project): Set<String> {
         val paths = linkedSetOf<String>()
         for (file in findAllAudioFiles(project)) {

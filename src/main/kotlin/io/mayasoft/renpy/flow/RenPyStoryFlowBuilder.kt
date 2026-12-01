@@ -1,19 +1,17 @@
 package io.mayasoft.renpy.flow
 
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.FileTypeIndex
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
 import io.mayasoft.renpy.language.RenPyFile
 import io.mayasoft.renpy.language.RenpyFileType
-import io.mayasoft.renpy.psi.RenPyCallStatement
-import io.mayasoft.renpy.psi.RenPyJumpStatement
-import io.mayasoft.renpy.psi.RenPyLabelStatement
-import io.mayasoft.renpy.psi.RenPyMenuChoice
-import io.mayasoft.renpy.psi.RenPyMenuStatement
+import io.mayasoft.renpy.psi.*
 
+/**
+ * Node in the story flow graph representing a narrative point of interest (label, menu, choice, or entry point).
+ */
 data class FlowNode(
     val id: String,
     val label: String,
@@ -22,6 +20,9 @@ data class FlowNode(
     val line: Int? = null
 )
 
+/**
+ * Semantic classification of story flow nodes.
+ */
 enum class FlowNodeType {
     ENTRY_POINT,
     LABEL,
@@ -30,6 +31,9 @@ enum class FlowNodeType {
     CALL_TARGET
 }
 
+/**
+ * Directed edge representing a control-flow transition (jump, call, or menu choice branch) between two nodes.
+ */
 data class FlowEdge(
     val fromNodeId: String,
     val toNodeId: String,
@@ -37,6 +41,9 @@ data class FlowEdge(
     val description: String? = null
 )
 
+/**
+ * Types of narrative flow transitions.
+ */
 enum class FlowEdgeType {
     JUMP,
     CALL,
@@ -44,10 +51,17 @@ enum class FlowEdgeType {
     FALLTHROUGH
 }
 
+/**
+ * Immutable story flow graph model containing nodes and transition edges with exporters to
+ * Mermaid flowchart syntax, Graphviz DOT syntax, and hierarchical text outlines.
+ */
 data class StoryFlowGraph(
     val nodes: List<FlowNode>,
     val edges: List<FlowEdge>
 ) {
+    /**
+     * Serializes the story flow graph into a GitHub/Markdown-compatible Mermaid flowchart (`graph TD`).
+     */
     fun toMermaid(): String {
         val sb = StringBuilder()
         sb.appendLine("```mermaid")
@@ -87,6 +101,9 @@ data class StoryFlowGraph(
         return sb.toString()
     }
 
+    /**
+     * Serializes the story flow graph into Graphviz DOT format.
+     */
     fun toDot(): String {
         val sb = StringBuilder()
         sb.appendLine("digraph StoryFlow {")

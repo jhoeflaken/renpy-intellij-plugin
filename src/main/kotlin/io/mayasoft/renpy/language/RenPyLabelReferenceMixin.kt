@@ -22,15 +22,32 @@ import io.mayasoft.renpy.psi.RenPyLabelStatement
 import io.mayasoft.renpy.psi.RenPyMenuStatement
 import io.mayasoft.renpy.psi.RenPyOtherStatement
 import io.mayasoft.renpy.psi.RenPyPsiTypes
-
 import com.intellij.psi.util.PsiTreeUtil
 import io.mayasoft.renpy.psi.RenPyJumpStatement
 
+/**
+ * Mixin providing reference resolution and rename refactoring capabilities for Ren'Py label references.
+ *
+ * In Ren'Py scripts, labels can be referenced via `jump <target>` or `call <target>` statements.
+ * References support two scopes:
+ * 1. **Global Labels:** e.g. `label chapter_one:` referenced as `jump chapter_one`.
+ * 2. **Local Labels:** e.g. `label .choice_a:` declared inside `label chapter_one:`. When jumped to
+ *    from within the same global label scope (`jump .choice_a`), it automatically qualifies to
+ *    `chapter_one.choice_a`. When jumped to from outside, it is referenced as `jump chapter_one.choice_a`.
+ *
+ * ### Reference Resolution Flow:
+ * - [RenPyLabelPsiReference.multiResolve] uses [labelsIn] (cached via [CachedValuesManager]) to resolve
+ *   local contextual references within the current file and queries [RenPyLabelIndex] for candidate files
+ *   across the entire project for cross-file declarations.
+ */
 abstract class RenPyLabelReferenceMixin(node: ASTNode) : ASTWrapperPsiElement(node), RenPyLabelReference {
     override fun getReference(): PsiReference = RenPyLabelPsiReference(this)
     override fun getReferences(): Array<PsiReference> = arrayOf(reference)
 }
 
+/**
+ * PSI poly-variant reference implementation for Ren'Py label references.
+ */
 private class RenPyLabelPsiReference(element: RenPyLabelReference) :
     PsiPolyVariantReferenceBase<RenPyLabelReference>(element, TextRange(0, element.textLength), true) {
 
@@ -71,12 +88,19 @@ private class RenPyLabelPsiReference(element: RenPyLabelReference) :
     }
 }
 
+/**
+ * Data container storing declaration maps and resolved reference names for a single [RenPyFile].
+ */
 internal data class FileLabels(
     val declarations: Map<String, List<RenPyLabelDeclaration>>,
     val references: Map<Int, String>,
     val referenceScopes: Map<Int, String?>
 )
 
+/**
+ * Scans and caches all label declarations and references within a [RenPyFile], correctly tracking
+ * the enclosing global label scope to qualify local `.sub_label` references.
+ */
 internal fun labelsIn(file: RenPyFile): FileLabels =
     CachedValuesManager.getCachedValue(file) {
         val declarations = mutableMapOf<String, MutableList<RenPyLabelDeclaration>>()

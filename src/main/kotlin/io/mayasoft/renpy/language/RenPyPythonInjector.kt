@@ -16,6 +16,26 @@ import io.mayasoft.renpy.psi.RenPyPythonArgumentList
 import io.mayasoft.renpy.psi.RenPyReturnValue
 import io.mayasoft.renpy.psi.RenPyStoreValue
 
+/**
+ * Multi-host language injector embedding Python language support into Ren'Py AST nodes.
+ *
+ * Ren'Py scripts blend Ren'Py DSL syntax with embedded Python expressions and multi-line blocks:
+ * 1. Single-line Python: `$ flag = True` ([RenPyPythonLine])
+ * 2. Multi-line Python blocks: `python:` / `init python:` ([RenPyPythonStatement])
+ * 3. Store expressions: `define x = 42`, `default hero = Character(...)` ([RenPyStoreValue])
+ * 4. Control flow & call expressions: `if condition:`, `return expr`, `call expression expr`
+ * 5. Python argument lists: `show expression (arg1, arg2)` ([RenPyPythonArgumentList])
+ *
+ * ### Indentation & Prefix Handling in Multi-line Python Blocks:
+ * In Ren'Py, `python:` blocks are indented relative to the outer Ren'Py script. However, the embedded
+ * Python parser expects top-level statements inside the injected file to start at column 0.
+ * [pythonBlockRanges] calculates the common indentation level of the block body and maps each physical line
+ * with leading block spaces stripped, while retaining continuation lines.
+ *
+ * ### Argument Lists:
+ * For [RenPyPythonArgumentList], the arguments are wrapped with a synthetic `call(` prefix and `)` suffix
+ * in [MultiHostRegistrar.addPlace], providing a valid Python call AST context for IDE syntax analysis.
+ */
 class RenPyPythonInjector : MultiHostInjector {
     override fun elementsToInjectIn(): List<Class<out PsiElement>> =
         listOf(

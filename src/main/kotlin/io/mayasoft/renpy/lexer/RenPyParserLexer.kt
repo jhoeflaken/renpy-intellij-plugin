@@ -7,6 +7,27 @@ import com.intellij.psi.tree.IElementType
 import io.mayasoft.renpy.lexer.model.RenPyToken
 import io.mayasoft.renpy.psi.RenPyPsiTypes
 
+/**
+ * Two-phase hybrid lexer adapter bridging JFlex tokenization with indentation processing.
+ *
+ * Ren'Py, like Python, is an indentation-sensitive language where indentation level shifts
+ * (`INDENT` and `DEDENT`) define syntactic blocks. Standard lexer generators (such as JFlex)
+ * operate on regular expressions and cannot maintain an arbitrary indentation stack without state explosion.
+ *
+ * ### Lexing Pipeline:
+ * 1. **Phase 1 (Lexical Scan):** [RenPyFlexLexer] tokenizes raw text into basic lexical tokens
+ *    (keywords, identifiers, strings, symbols, operators).
+ * 2. **Phase 2 (Logical Line Analysis):** [RenPyLogicalLineScanner] segments physical lines into
+ *    logical lines, handling explicit line continuations (`\`) and bracket-delimited expressions
+ *    (`()`, `[]`, `{}`) that span multiple physical lines.
+ * 3. **Phase 3 (Indentation Stack):** [RenPyIndentationProcessor] evaluates column indentation levels
+ *    across logical lines and emits synthetic `INDENT` and `DEDENT` events.
+ * 4. **Phase 4 (Token Merging):** [RenPyTokenMerger] weaves the lexical tokens and indentation events
+ *    into a single sequential token stream matching the expectations of the Grammar-Kit parser ([RenPyPsiTypes]).
+ *
+ * This pipeline ensures that Grammar-Kit rules in `RenPy.bnf` can write declarative block rules
+ * (e.g. `INDENT statement* DEDENT`) cleanly without embedded indentation logic.
+ */
 class RenPyParserLexer : LexerBase() {
     private var buffer: CharSequence = ""
     private var endOffset = 0

@@ -2,34 +2,37 @@ package io.mayasoft.renpy.language
 
 import com.intellij.extapi.psi.ASTWrapperPsiElement
 import com.intellij.lang.ASTNode
-import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.progress.ProgressManager
+import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.util.TextRange
-import com.intellij.psi.PsiElement
-import com.intellij.psi.PsiElementResolveResult
-import com.intellij.psi.PsiManager
-import com.intellij.psi.PsiPolyVariantReferenceBase
-import com.intellij.psi.PsiReference
-import com.intellij.psi.ResolveResult
+import com.intellij.psi.*
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.CachedValueProvider
 import com.intellij.psi.util.CachedValuesManager
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.indexing.FileBasedIndex
 import io.mayasoft.renpy.lexer.RenPyStoreIndex
-import io.mayasoft.renpy.psi.RenPyDefaultStatement
-import io.mayasoft.renpy.psi.RenPyDefineStatement
-import io.mayasoft.renpy.psi.RenPyPythonLine
-import io.mayasoft.renpy.psi.RenPyStoreDeclaration
-import io.mayasoft.renpy.psi.RenPyStoreReference
+import io.mayasoft.renpy.psi.*
 
-import io.mayasoft.renpy.psi.RenPySayStatement
-
+/**
+ * Mixin providing reference resolution and rename refactoring capabilities for Ren'Py store references.
+ *
+ * In Ren'Py, variables, constants, and speaking characters are defined in the store via:
+ * - `define <name> = Character(...)` or `define <name> = <value>`
+ * - `default <name> = <value>`
+ * - `$ <name> = <value>`
+ *
+ * Store references occur prominently as speakers in dialogue (e.g. `e "Hello world!"` referencing `define e = Character(...)`),
+ * as well as inside Python expressions and store assignments.
+ */
 abstract class RenPyStoreReferenceMixin(node: ASTNode) : ASTWrapperPsiElement(node), RenPyStoreReference {
     override fun getReference(): PsiReference = RenPyStorePsiReference(this)
     override fun getReferences(): Array<PsiReference> = arrayOf(reference)
 }
 
+/**
+ * PSI poly-variant reference implementation for Ren'Py store and character references.
+ */
 private class RenPyStorePsiReference(element: RenPyStoreReference) :
     PsiPolyVariantReferenceBase<RenPyStoreReference>(element, TextRange(0, element.textLength), true) {
 
@@ -64,6 +67,9 @@ private class RenPyStorePsiReference(element: RenPyStoreReference) :
     }
 }
 
+/**
+ * Classifies store items into semantic categories for icon and completion rendering.
+ */
 enum class RenPyStoreKind {
     CHARACTER,
     DEFINE,
@@ -71,6 +77,9 @@ enum class RenPyStoreKind {
     VARIABLE
 }
 
+/**
+ * Data representation of an indexed store declaration item.
+ */
 data class RenPyStoreItem(
     val name: String,
     val element: PsiElement,
@@ -78,11 +87,17 @@ data class RenPyStoreItem(
     val valueText: String? = null
 )
 
+/**
+ * Caches all store declarations within a single [RenPyFile].
+ */
 internal data class FileStores(
     val declarations: Map<String, List<PsiElement>>,
     val items: List<RenPyStoreItem>
 )
 
+/**
+ * Scans and caches all `define`, `default`, and inline `$ var = val` store declarations in a [RenPyFile].
+ */
 internal fun storesIn(file: RenPyFile): FileStores =
     CachedValuesManager.getCachedValue(file) {
         val declarations = mutableMapOf<String, MutableList<PsiElement>>()
