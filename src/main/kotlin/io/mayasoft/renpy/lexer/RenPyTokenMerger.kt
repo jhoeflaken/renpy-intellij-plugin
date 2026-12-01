@@ -50,23 +50,6 @@ class RenPyTokenMerger {
                 )
             }
 
-        // Every physical newline consumed by a structural NEWLINE event
-        // must originally belong to a WHITE_SPACE lexical token.
-        newlineRanges
-            .filter { it.endOffset > it.startOffset }
-            .forEach { range ->
-                val whitespaceToken = lexicalTokens.singleOrNull { token ->
-                    token.type == RenPyTypes.WHITE_SPACE &&
-                            token.startOffset <= range.startOffset &&
-                            token.endOffset >= range.endOffset
-                }
-
-                require(whitespaceToken != null) {
-                    "Structural NEWLINE at ${range.startOffset} " +
-                            "is not covered by a WHITE_SPACE token"
-                }
-            }
-
         /*
          * Each item remembers its original ordering information.
          *
@@ -86,20 +69,41 @@ class RenPyTokenMerger {
          * Actual line-ending characters belonging to structural
          * NEWLINE events are removed from WHITE_SPACE tokens.
          */
+        val physicalNewlines = newlineRanges.filter { it.endOffset > it.startOffset }
+        var newlineIndex = 0
         lexicalTokens.forEach { lexicalToken ->
-
-            val splitTokens = splitWhitespaceToken(
-                token = lexicalToken,
-                newlineRanges = newlineRanges
-            )
-
-            splitTokens.forEach { token ->
+            var cursor = lexicalToken.startOffset
+            while (newlineIndex < physicalNewlines.size &&
+                physicalNewlines[newlineIndex].startOffset < lexicalToken.endOffset
+            ) {
+                val range = physicalNewlines[newlineIndex]
+                require(
+                    lexicalToken.type == RenPyTypes.WHITE_SPACE &&
+                        range.startOffset >= cursor &&
+                        range.endOffset <= lexicalToken.endOffset
+                ) {
+                    "Structural NEWLINE at ${range.startOffset} is not covered by a WHITE_SPACE token"
+                }
+                if (cursor < range.startOffset) {
+                    orderedTokens += OrderedToken(
+                        token = RenPyToken(lexicalToken.type, cursor, range.startOffset),
+                        priority = 1,
+                        order = order++
+                    )
+                }
+                cursor = range.endOffset
+                newlineIndex++
+            }
+            if (cursor < lexicalToken.endOffset) {
                 orderedTokens += OrderedToken(
-                    token = token,
+                    token = RenPyToken(lexicalToken.type, cursor, lexicalToken.endOffset),
                     priority = 1,
                     order = order++
                 )
             }
+        }
+        require(newlineIndex == physicalNewlines.size) {
+            "Structural NEWLINE is not covered by a WHITE_SPACE token"
         }
 
         /*
@@ -160,86 +164,6 @@ class RenPyTokenMerger {
                     .thenBy { it.order }
             )
             .map { it.token }
-    }
-
-    /**
-     * Splits WHITE_SPACE tokens around statement-ending newlines.
-     *
-     * Example:
-     *
-     * Source: "    return\n"
-     *
-     * Original lexical tokens:
-     * WHITE_SPACE [0, 4)
-     * RETURN      [4, 10)
-     * WHITE_SPACE [10, 11)
-     *
-     * Structural event:
-     * NEWLINE at 10
-     *
-     * Resulting lexical portions:
-     * WHITE_SPACE [0, 4)
-     * RETURN      [4, 10)
-     *
-     * The NEWLINE token itself is added separately by merge().
-     *
-     * Newlines without a corresponding structural event remain
-     * part of WHITE_SPACE. This is important for blank lines.
-     */
-    private fun splitWhitespaceToken(
-        token: RenPyToken,
-        newlineRanges: List<NewlineRange>
-    ): List<RenPyToken> {
-
-        if (token.type != RenPyTypes.WHITE_SPACE) {
-            return listOf(token)
-        }
-
-        val relevantRanges = newlineRanges
-            .filter { range ->
-                range.startOffset >= token.startOffset &&
-                        range.endOffset <= token.endOffset &&
-                        range.endOffset > range.startOffset
-            }
-            .sortedBy { it.startOffset }
-
-        if (relevantRanges.isEmpty()) {
-            return listOf(token)
-        }
-
-        val result = mutableListOf<RenPyToken>()
-        var cursor = token.startOffset
-
-        relevantRanges.forEach { range ->
-
-            require(range.startOffset >= cursor) {
-                "Overlapping structural NEWLINE ranges at offset ${range.startOffset}"
-            }
-
-            // Preserve whitespace before the newline.
-            if (cursor < range.startOffset) {
-                result += RenPyToken(
-                    type = token.type,
-                    startOffset = cursor,
-                    endOffset = range.startOffset
-                )
-            }
-
-            // Skip the newline characters.
-            // They will be represented by a NEWLINE token.
-            cursor = range.endOffset
-        }
-
-        // Preserve whitespace after the last structural newline.
-        if (cursor < token.endOffset) {
-            result += RenPyToken(
-                type = token.type,
-                startOffset = cursor,
-                endOffset = token.endOffset
-            )
-        }
-
-        return result
     }
 
     /**

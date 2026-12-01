@@ -72,6 +72,8 @@ enum class DiagnosticCode {
      * The indentation was inconsistent.
      */
     TAB_INDENTATION,
+
+    INVALID_LINE_CONTINUATION,
 }
 
 /**
@@ -133,6 +135,7 @@ data class IndentationEvent(
  * Types of indentation-related errors.
  */
 enum class IndentationDiagnosticCode {
+    UNEXPECTED_INDENTATION,
     INCONSISTENT_INDENTATION
 }
 

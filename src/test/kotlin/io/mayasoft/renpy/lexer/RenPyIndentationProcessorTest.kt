@@ -1,6 +1,7 @@
 package io.mayasoft.renpy.lexer
 
 import io.mayasoft.renpy.lexer.model.IndentationTokenType
+import io.mayasoft.renpy.lexer.model.IndentationDiagnosticCode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -295,5 +296,27 @@ class RenPyIndentationProcessorTest {
         }
 
         assertEquals(2, eofDedents.size)
+    }
+
+    @Test
+    fun `comments and continuation indentation do not change blocks`() {
+        val source = "label start:\n    \$ values = [\n0,\n    ]\n# comment\n    return\nreturn"
+        val result = process(source)
+
+        assertTrue(result.diagnostics.isEmpty())
+        assertEquals(
+            listOf(
+                IndentationTokenType.INDENT to 4,
+                IndentationTokenType.DEDENT to 0
+            ),
+            structuralEvents(source)
+        )
+    }
+
+    @Test
+    fun `first logical line cannot be indented`() {
+        val result = process("    label start:\n        return")
+
+        assertTrue(result.diagnostics.any { it.code == IndentationDiagnosticCode.UNEXPECTED_INDENTATION })
     }
 }

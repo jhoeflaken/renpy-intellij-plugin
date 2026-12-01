@@ -90,6 +90,12 @@ object RenPyTypes {
     val CALL = token("CALL")
 
     @JvmField
+    val EXPRESSION = token("EXPRESSION")
+
+    @JvmField
+    val FROM = token("FROM")
+
+    @JvmField
     val PASS = token("PASS")
 
     @JvmField
@@ -103,6 +109,9 @@ object RenPyTypes {
 
     @JvmField
     val PYTHON = token("PYTHON")
+
+    @JvmField
+    val DOLLAR = token("DOLLAR")
 
     @JvmField
     val SCREEN = token("SCREEN")

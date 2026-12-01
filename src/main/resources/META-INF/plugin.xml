@@ -5,21 +5,22 @@
 
     <!-- Public plugin name should be written in Title Case.
      Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-name -->
-    <name>RenpyIntellijPlugin</name>
+    <name>Ren'Py</name>
 
     <!-- A displayed Vendor name or Organization ID displayed on the Plugins Page. -->
-    <vendor url="https://jhoeflaken@github.com/renpy-intellij-plugin">MayaSoft</vendor>
+    <vendor url="https://github.com/jhoeflaken/renpy-intellij-plugin">MayaSoft</vendor>
 
     <!-- Description of the plugin displayed on the Plugin Page and IDE Plugin Manager.
          Guidelines: https://plugins.jetbrains.com/docs/marketplace/best-practices-for-listing.html#plugin-description -->
     <description><![CDATA[
-        <a href="https://www.renpy.org/">Ren-py<a/> plugin for PyCharm to develop visual novels using the Ren'Py engine.
+        Ren'Py language support for developing visual novels in JetBrains IDEs.
         ]]></description>
 
     <!-- Product and plugin compatibility requirements.
          Read more: https://plugins.jetbrains.com/docs/intellij/plugin-compatibility.html -->
     <depends>com.intellij.modules.platform</depends>
     <depends>com.intellij.modules.lang</depends>
+    <depends optional="true" config-file="python-support.xml">com.intellij.modules.python</depends>
 
     <resource-bundle>messages.MessageBundle</resource-bundle>
 
@@ -31,6 +32,17 @@
                   fieldName="INSTANCE"
                   language="RenPy"
                   extensions="rpy"/>
+        <lang.parserDefinition language="RenPy"
+                               implementationClass="io.mayasoft.renpy.language.RenPyParserDefinition"/>
+        <annotator language="RenPy" implementationClass="io.mayasoft.renpy.language.RenPyAnnotator"/>
+        <lang.syntaxHighlighterFactory language="RenPy"
+                                       implementationClass="io.mayasoft.renpy.language.RenPySyntaxHighlighterFactory"/>
+        <colorSettingsPage implementation="io.mayasoft.renpy.language.RenPyColorSettingsPage"/>
+        <fileBasedIndex implementation="io.mayasoft.renpy.lexer.RenPyLabelIndex"/>
+        <completion.contributor language="RenPy"
+                                implementationClass="io.mayasoft.renpy.language.RenPyLabelCompletionContributor"/>
+        <lang.elementManipulator forClass="io.mayasoft.renpy.language.RenPyPythonHostMixin"
+                                 implementationClass="io.mayasoft.renpy.language.RenPyPythonHostManipulator"/>
 
         <!-- If the plugin is published on JetBrains Marketplace, errors reported by users are available on the plugin page.
              See https://plugins.jetbrains.com/docs/marketplace/error-handler.html#developers-side for details. -->

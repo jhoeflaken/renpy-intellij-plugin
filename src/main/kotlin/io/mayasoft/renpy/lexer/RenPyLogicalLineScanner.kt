@@ -91,7 +91,7 @@ class RenPyLogicalLineScanner {
             // an open bracket expression. Continuation lines do not establish
             // a new indentation level.
             if (!active && quote == null && delimiters.isEmpty()) {
-                var p = 0
+                var p = if (lineStartOffset == 0 && s.startsWith('\uFEFF')) 1 else 0
                 var columns = 0
 
                 // Count spaces as one column. Tabs advance to the next
@@ -182,7 +182,18 @@ class RenPyLogicalLineScanner {
                         commentAt = i
                         break
                     }
-                    '\'', '"' -> {
+                    '\\' -> {
+                        if (i + 1 < s.length) {
+                            diagnostics += LexicalDiagnostic(
+                                DiagnosticCode.INVALID_LINE_CONTINUATION,
+                                "Unexpected character after line continuation character.",
+                                absolute,
+                                lineNumber
+                            )
+                        }
+                        i++
+                    }
+                    '\'', '"', '`' -> {
                         quote = c
                         stringOffset = absolute
                         stringLine = lineNumber
@@ -231,16 +242,15 @@ class RenPyLogicalLineScanner {
                 text.append(s.substring(segmentStart, endInLine))
             }
 
-            // Explicit continuation: a final, unescaped backslash joins the
-            // next physical line even when no bracket is open. Trailing spaces
-            // are ignored when deciding whether the backslash is final.
+            // A continuation backslash must be directly followed by a newline.
             var last = endInLine - 1
 
             while (last >= segmentStart && (s[last] == ' ' || s[last] == '\t'))
                 last--
 
-            val continuation = quote == null && commentAt == null && last >= segmentStart &&
+            val backslash = quote == null && commentAt == null && last >= segmentStart &&
                     s[last] == '\\' && isUnescapedBackslash(s, last)
+            val continuation = backslash && last == s.lastIndex
 
             if (continuation && segments.isNotEmpty()) {
                 // The backslash is a line-joining marker, not part of the
@@ -254,6 +264,8 @@ class RenPyLogicalLineScanner {
             // explicit trailing backslash.
             if (quote == null && delimiters.isEmpty() && !continuation)
                 finish(contentEndOffset, lineNumber)
+
+            if (quote != null && escaped) escaped = false
         }
 
         // End-of-file recovery. These diagnostics do not prevent returning

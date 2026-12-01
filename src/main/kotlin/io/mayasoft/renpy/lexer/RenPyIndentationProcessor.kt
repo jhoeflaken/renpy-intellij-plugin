@@ -61,6 +61,16 @@ class RenPyIndentationProcessor {
          */
         val indentationStack = mutableListOf(0)
 
+        if (lines.isNotEmpty() && lines.first().indent > 0) {
+            val first = lines.first()
+            diagnostics += IndentationDiagnostic(
+                code = IndentationDiagnosticCode.UNEXPECTED_INDENTATION,
+                message = "Unexpected indentation at start of file.",
+                offset = first.startOffset,
+                line = first.startLineNumber
+            )
+        }
+
         for (logicalLine in lines) {
             val currentIndent = logicalLine.indent
 

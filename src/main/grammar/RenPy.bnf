@@ -1,0 +1,58 @@
+{
+  parserClass="io.mayasoft.renpy.parser.RenPyParser"
+  psiClassPrefix="RenPy"
+  psiPackage="io.mayasoft.renpy.psi"
+  psiImplPackage="io.mayasoft.renpy.psi.impl"
+  elementTypeHolderClass="io.mayasoft.renpy.psi.RenPyPsiTypes"
+  elementTypeClass="io.mayasoft.renpy.language.RenPyElementType"
+  tokenTypeClass="io.mayasoft.renpy.language.RenPyTokenType"
+}
+
+renPyFile ::= statement*
+private statement ::= labelStatement | ifStatement | elifStatement | whileStatement | returnStatement | menuStatement | jumpStatement | callStatement | defineStatement | defaultStatement | sayStatement | pythonStatement | pythonLine | otherStatement
+labelStatement ::= LABEL labelDeclaration pythonArgumentList? labelColon NEWLINE block? {pin=1}
+private labelColon ::= COLON
+ifStatement ::= IF ifCondition COLON NEWLINE block {pin=1}
+elifStatement ::= ELIF !(STRING NEWLINE) ifCondition COLON NEWLINE block {pin=2}
+whileStatement ::= WHILE !(STRING NEWLINE) ifCondition COLON NEWLINE block {pin=2}
+ifCondition ::= expressionPart (expressionPart | COLON !NEWLINE)* {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+returnStatement ::= RETURN returnValue? NEWLINE {pin=1}
+returnValue ::= (expressionPart | FROM | COLON)+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+menuStatement ::= MENU labelDeclaration? pythonArgumentList? COLON NEWLINE menuBlock {pin=1}
+private menuBlock ::= INDENT menuEntry* DEDENT
+private menuEntry ::= sayStatement | menuChoice | statement
+menuChoice ::= STRING pythonArgumentList? (IF ifCondition)? COLON NEWLINE block {pin=1}
+jumpStatement ::= JUMP (EXPRESSION jumpExpression | !EXPRESSION labelReference) NEWLINE {pin=1}
+jumpExpression ::= jumpExpressionPart+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+private jumpExpressionPart ::= expressionPart | COLON
+callStatement ::= CALL (screenCall | (EXPRESSION callExpression callPassClause? fromClause? | !(EXPRESSION | SCREEN !DOT) labelReference callPart* callPassClause? fromClause?)) NEWLINE {pin=1}
+callExpression ::= callExpressionPart+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+private callExpressionPart ::= IDENTIFIER | STRING | NUMBER | DOT | COLON | LPAREN | RPAREN | CALL | SCREEN | INIT | PYTHON | DOLLAR | EXPRESSION | EQUALS | OTHER
+callPassClause ::= PASS arguments {pin=1}
+defineStatement ::= DEFINE storeDeclaration EQUALS storeValue NEWLINE {pin=1}
+defaultStatement ::= DEFAULT storeDeclaration EQUALS storeValue NEWLINE {pin=1}
+storeDeclaration ::= DOT? name (DOT name)*
+storeValue ::= (expressionPart | COLON)+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+fromClause ::= FROM labelDeclaration {pin=1}
+private screenCall ::= SCREEN !DOT callPart+
+labelDeclaration ::= qualifiedLabelName
+labelReference ::= qualifiedLabelName {mixin="io.mayasoft.renpy.language.RenPyLabelReferenceMixin"}
+private qualifiedLabelName ::= DOT? name (DOT name)*
+private name ::= IDENTIFIER | EXPRESSION | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | ELIF | WHILE
+private callPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | INIT | PYTHON | DOLLAR | EXPRESSION | OTHER | DOT | LPAREN | RPAREN | COLON | EQUALS
+private arguments ::= LPAREN argumentPart* RPAREN
+private argumentPart ::= arguments | IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | OTHER | DOT | COLON | EQUALS
+pythonArgumentList ::= LPAREN argumentPart* RPAREN {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+sayStatement ::= name? STRING NEWLINE
+pythonStatement ::= initPythonPrefix? PYTHON pythonHeaderPart* COLON NEWLINE pythonBlock {pin=2 mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+private initPythonPrefix ::= INIT NUMBER? &PYTHON
+private pythonHeaderPart ::= name | DOT
+pythonLine ::= DOLLAR pythonToken* NEWLINE {pin=1 mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+private pythonBlock ::= INDENT pythonBodyPart* DEDENT
+private pythonBodyPart ::= pythonBlock | pythonToken | NEWLINE
+private pythonToken ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | COLON | EQUALS | OTHER | DOT | LPAREN | RPAREN
+private expression ::= expressionPart+
+private expressionPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | INIT | PYTHON | DOLLAR | EXPRESSION | OTHER | DOT | LPAREN | RPAREN | EQUALS
+private block ::= INDENT statement* DEDENT
+otherStatement ::= !(LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | DEFINE | DEFAULT | PYTHON | DOLLAR) otherPart+ NEWLINE block?
+private otherPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | COLON | EQUALS | OTHER | DOT | LPAREN | RPAREN
