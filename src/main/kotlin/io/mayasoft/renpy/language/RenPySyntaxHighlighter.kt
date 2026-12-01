@@ -18,7 +18,11 @@ class RenPySyntaxHighlighter : SyntaxHighlighterBase() {
     override fun getTokenHighlights(tokenType: IElementType): Array<TextAttributesKey> = when (tokenType) {
         RenPyTypes.LABEL, RenPyTypes.IF, RenPyTypes.ELIF, RenPyTypes.WHILE, RenPyTypes.RETURN,
         RenPyTypes.MENU, RenPyTypes.JUMP, RenPyTypes.CALL, RenPyTypes.INIT, RenPyTypes.PYTHON,
-        RenPyTypes.DEFINE, RenPyTypes.DEFAULT -> pack(KEYWORD)
+        RenPyTypes.DEFINE, RenPyTypes.DEFAULT, RenPyTypes.PASS,
+        RenPyTypes.SCENE, RenPyTypes.SHOW, RenPyTypes.HIDE, RenPyTypes.WITH,
+        RenPyTypes.IMAGE, RenPyTypes.PLAY, RenPyTypes.STOP, RenPyTypes.QUEUE, RenPyTypes.VOICE, RenPyTypes.AT,
+        RenPyTypes.SCREEN, RenPyTypes.TRANSFORM, RenPyTypes.TRANSLATE, RenPyTypes.STRINGS, RenPyTypes.STYLE,
+        RenPyTypes.OLD, RenPyTypes.NEW -> pack(KEYWORD)
         RenPyTypes.STRING -> pack(STRING)
         RenPyTypes.COMMENT -> pack(COMMENT)
         RenPyTypes.COLON -> pack(COLON)

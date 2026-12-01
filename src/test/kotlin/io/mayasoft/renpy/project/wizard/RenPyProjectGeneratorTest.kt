@@ -1,0 +1,137 @@
+package io.mayasoft.renpy.project.wizard
+
+import com.intellij.openapi.vfs.VfsUtil
+import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.platform.DirectoryProjectGenerator
+import com.intellij.testFramework.fixtures.BasePlatformTestCase
+import io.mayasoft.renpy.RenPyIcons
+
+class RenPyProjectGeneratorTest : BasePlatformTestCase() {
+
+    fun testGeneratorIsRegistered() {
+        val ep = com.intellij.openapi.extensions.ExtensionPointName.create<DirectoryProjectGenerator<*>>("com.intellij.directoryProjectGenerator")
+        val renpyGenerator = ep.extensionList.filterIsInstance<RenPyProjectGenerator>().firstOrNull()
+
+        assertNotNull("RenPyProjectGenerator should be registered as directoryProjectGenerator", renpyGenerator)
+        assertEquals("Ren'Py Visual Novel", renpyGenerator?.getName())
+        assertEquals(RenPyIcons.PROJECT, renpyGenerator?.getLogo())
+        assertNotNull(renpyGenerator?.createPeer())
+    }
+
+    fun testGenerateStandardVisualNovelProject() {
+        val rootDir = myFixture.tempDirFixture.findOrCreateDir("standard_vn_project")
+        val settings = RenPyProjectSettings(
+            gameTitle = "Echoes of Destiny",
+            author = "Storyteller Studios",
+            template = RenPyProjectTemplate.STANDARD_VN
+        )
+
+        RenPyProjectGenerator.generateProjectStructure(rootDir, settings)
+
+        // Check root files
+        val readme = rootDir.findChild("README.md")
+        assertNotNull("README.md should be created", readme)
+        val readmeText = VfsUtil.loadText(readme!!)
+        assertTrue(readmeText.contains("Echoes of Destiny"))
+        assertTrue(readmeText.contains("Author: Storyteller Studios"))
+
+        val gitignore = rootDir.findChild(".gitignore")
+        assertNotNull(".gitignore should be created", gitignore)
+        val gitignoreText = VfsUtil.loadText(gitignore!!)
+        assertTrue(gitignoreText.contains("game/saves/"))
+        assertTrue(gitignoreText.contains("*.rpyc"))
+
+        // Check game directory
+        val gameDir = rootDir.findChild("game")
+        assertNotNull("game directory should be created", gameDir)
+
+        // Check standard subfolders
+        assertNotNull("images folder should exist", gameDir?.findChild("images"))
+        assertNotNull("audio folder should exist", gameDir?.findChild("audio"))
+        assertNotNull("gui folder should exist", gameDir?.findChild("gui"))
+        assertNotNull("tl folder should exist", gameDir?.findChild("tl"))
+
+        // Check standard scripts
+        val scriptRpy = gameDir?.findChild("script.rpy")
+        assertNotNull("script.rpy should exist", scriptRpy)
+        val scriptText = VfsUtil.loadText(scriptRpy!!)
+        assertTrue(scriptText.contains("label start:"))
+        assertTrue(scriptText.contains("Echoes of Destiny"))
+
+        val optionsRpy = gameDir.findChild("options.rpy")
+        assertNotNull("options.rpy should exist", optionsRpy)
+        val optionsText = VfsUtil.loadText(optionsRpy!!)
+        assertTrue(optionsText.contains("define config.name = _(\"Echoes of Destiny\")"))
+        assertTrue(optionsText.contains("define build.name = \"echoes_of_destiny\""))
+
+        val screensRpy = gameDir.findChild("screens.rpy")
+        assertNotNull("screens.rpy should exist", screensRpy)
+        val screensText = VfsUtil.loadText(screensRpy!!)
+        assertTrue(screensText.contains("screen say(who, what):"))
+
+        val guiRpy = gameDir.findChild("gui.rpy")
+        assertNotNull("gui.rpy should exist", guiRpy)
+        val guiText = VfsUtil.loadText(guiRpy!!)
+        assertTrue(guiText.contains("define gui.init = True"))
+
+        // Verify PSI parsing and indexing
+        val psiFile = com.intellij.psi.PsiManager.getInstance(project).findFile(scriptRpy)
+        assertTrue("Generated script should parse as RenPyFile", psiFile is io.mayasoft.renpy.language.RenPyFile)
+        val filesWithStart = com.intellij.util.indexing.FileBasedIndex.getInstance().getContainingFiles(
+            io.mayasoft.renpy.lexer.RenPyLabelIndex.NAME,
+            "start",
+            com.intellij.psi.search.GlobalSearchScope.allScope(project)
+        )
+        assertTrue("Index should contain 'start' label", filesWithStart.contains(scriptRpy))
+    }
+
+    fun testGenerateMinimalGameProject() {
+        val rootDir = myFixture.tempDirFixture.findOrCreateDir("minimal_project")
+        val settings = RenPyProjectSettings(
+            gameTitle = "Quick Short Story",
+            author = "Solo Dev",
+            template = RenPyProjectTemplate.MINIMAL_GAME
+        )
+
+        RenPyProjectGenerator.generateProjectStructure(rootDir, settings)
+
+        val gameDir = rootDir.findChild("game")
+        assertNotNull(gameDir)
+
+        assertNotNull(gameDir?.findChild("images"))
+        assertNotNull(gameDir?.findChild("audio"))
+        assertNull("Minimal template should not create gui folder", gameDir?.findChild("gui"))
+        assertNull("Minimal template should not create tl folder", gameDir?.findChild("tl"))
+
+        assertNotNull(gameDir?.findChild("script.rpy"))
+        assertNotNull(gameDir?.findChild("options.rpy"))
+        assertNull("Minimal template should not create screens.rpy", gameDir?.findChild("screens.rpy"))
+        assertNull("Minimal template should not create gui.rpy", gameDir?.findChild("gui.rpy"))
+    }
+
+    fun testConfigureProjectSdkAndRunConfigs() {
+        val rootDir = myFixture.tempDirFixture.findOrCreateDir("configured_project")
+        val settings = RenPyProjectSettings(
+            gameTitle = "Configured Game",
+            author = "Dev",
+            sdkPath = ""
+        )
+
+        val runManager = com.intellij.execution.RunManager.getInstance(project)
+
+        RenPyProjectGenerator.configureProjectSdkAndRunConfigs(project, rootDir, settings)
+
+        val configs = runManager.allConfigurationsList
+        assertEquals(2, configs.size)
+
+        val runConfig = configs.find { it.name == "Run Game" } as? io.mayasoft.renpy.execution.RenPyRunConfiguration
+        assertNotNull(runConfig)
+        assertEquals("run", runConfig?.command)
+        assertEquals(rootDir.path, runConfig?.gameDirectory)
+
+        val lintConfig = configs.find { it.name == "Lint Project" } as? io.mayasoft.renpy.execution.RenPyRunConfiguration
+        assertNotNull(lintConfig)
+        assertEquals("lint", lintConfig?.command)
+        assertEquals(rootDir.path, lintConfig?.gameDirectory)
+    }
+}

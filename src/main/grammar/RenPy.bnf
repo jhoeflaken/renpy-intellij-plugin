@@ -9,7 +9,8 @@
 }
 
 renPyFile ::= statement*
-private statement ::= labelStatement | ifStatement | elifStatement | whileStatement | returnStatement | menuStatement | jumpStatement | callStatement | defineStatement | defaultStatement | sayStatement | pythonStatement | pythonLine | otherStatement
+private statement ::= labelStatement | ifStatement | elifStatement | whileStatement | passStatement | returnStatement | menuStatement | jumpStatement | callStatement | defineStatement | defaultStatement | sceneStatement | showStatement | hideStatement | withStatement | imageStatement | playStatement | stopStatement | queueStatement | voiceStatement | screenStatement | transformStatement | translateStatement | oldStatement | newStatement | sayStatement | pythonStatement | pythonLine | otherStatement
+passStatement ::= PASS NEWLINE {pin=1}
 labelStatement ::= LABEL labelDeclaration pythonArgumentList? labelColon NEWLINE block? {pin=1}
 private labelColon ::= COLON
 ifStatement ::= IF ifCondition COLON NEWLINE block {pin=1}
@@ -27,32 +28,79 @@ jumpExpression ::= jumpExpressionPart+ {mixin="io.mayasoft.renpy.language.RenPyP
 private jumpExpressionPart ::= expressionPart | COLON
 callStatement ::= CALL (screenCall | (EXPRESSION callExpression callPassClause? fromClause? | !(EXPRESSION | SCREEN !DOT) labelReference callPart* callPassClause? fromClause?)) NEWLINE {pin=1}
 callExpression ::= callExpressionPart+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
-private callExpressionPart ::= IDENTIFIER | STRING | NUMBER | DOT | COLON | LPAREN | RPAREN | CALL | SCREEN | INIT | PYTHON | DOLLAR | EXPRESSION | EQUALS | OTHER
+private callExpressionPart ::= IDENTIFIER | STRING | NUMBER | DOT | COLON | LPAREN | RPAREN | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | INIT | PYTHON | DOLLAR | EXPRESSION | EQUALS | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | OTHER
 callPassClause ::= PASS arguments {pin=1}
 defineStatement ::= DEFINE storeDeclaration EQUALS storeValue NEWLINE {pin=1}
 defaultStatement ::= DEFAULT storeDeclaration EQUALS storeValue NEWLINE {pin=1}
-storeDeclaration ::= DOT? name (DOT name)*
+storeDeclaration ::= qualifiedStoreName {mixin="io.mayasoft.renpy.language.RenPyNamedElementMixin" implements="com.intellij.psi.PsiNameIdentifierOwner"}
 storeValue ::= (expressionPart | COLON)+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+
+sceneStatement ::= SCENE scenePart* (COLON NEWLINE block | NEWLINE) {pin=1}
+private scenePart ::= atClause | IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+showStatement ::= SHOW (screenShow | showPart*) (COLON NEWLINE block | NEWLINE) {pin=1}
+screenShow ::= SCREEN !DOT screenReference showPart*
+private showPart ::= atClause | IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+hideStatement ::= HIDE (screenHide | hidePart*) NEWLINE {pin=1}
+screenHide ::= SCREEN !DOT screenReference hidePart*
+private hidePart ::= atClause | IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+withStatement ::= WITH withPart+ NEWLINE {pin=1}
+private withPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+imageStatement ::= initImagePrefix? IMAGE imageDeclaration (EQUALS imageValue NEWLINE | COLON NEWLINE block | NEWLINE) {pin=2}
+private initImagePrefix ::= INIT NUMBER? &IMAGE
+imageDeclaration ::= imageName {mixin="io.mayasoft.renpy.language.RenPyNamedElementMixin" implements="com.intellij.psi.PsiNameIdentifierOwner"}
+imageName ::= (name | NUMBER | STRING)+
+imageValue ::= (expressionPart | COLON)+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+playStatement ::= PLAY playPart+ NEWLINE {pin=1}
+private playPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+stopStatement ::= STOP stopPart+ NEWLINE {pin=1}
+private stopPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+queueStatement ::= QUEUE queuePart+ NEWLINE {pin=1}
+private queuePart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+voiceStatement ::= VOICE voicePart+ NEWLINE {pin=1}
+private voicePart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | DEFINE | DEFAULT | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | EQUALS | OTHER | DOT | LPAREN | RPAREN
+
+screenStatement ::= initScreenPrefix? SCREEN screenDeclaration pythonArgumentList? screenHeaderPart* (COLON NEWLINE block | NEWLINE) {pin=2}
+private initScreenPrefix ::= INIT NUMBER? &SCREEN
+screenDeclaration ::= name {mixin="io.mayasoft.renpy.language.RenPyNamedElementMixin" implements="com.intellij.psi.PsiNameIdentifierOwner"}
+private screenHeaderPart ::= expressionPart
+
+transformStatement ::= initTransformPrefix? TRANSFORM transformDeclaration? pythonArgumentList? (EQUALS transformValue NEWLINE | COLON NEWLINE block | NEWLINE) {pin=2}
+private initTransformPrefix ::= INIT NUMBER? &TRANSFORM
+transformDeclaration ::= name {mixin="io.mayasoft.renpy.language.RenPyNamedElementMixin" implements="com.intellij.psi.PsiNameIdentifierOwner"}
+transformValue ::= (expressionPart | COLON)+ {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
+
+translateStatement ::= TRANSLATE translateLanguage translateTarget? (COLON NEWLINE block | NEWLINE) {pin=1}
+translateLanguage ::= name | STRING
+translateTarget ::= (STRINGS | STYLE | PYTHON | DEFAULT | DEFINE | PASS | RETURN | IF | name | NUMBER | DOT | STRING)+
+
+oldStatement ::= OLD STRING NEWLINE {pin=1}
+newStatement ::= NEW STRING NEWLINE {pin=1}
+
 fromClause ::= FROM labelDeclaration {pin=1}
-private screenCall ::= SCREEN !DOT callPart+
-labelDeclaration ::= qualifiedLabelName
+private screenCall ::= SCREEN !DOT screenReference callPart*
+labelDeclaration ::= qualifiedLabelName {mixin="io.mayasoft.renpy.language.RenPyNamedElementMixin" implements="com.intellij.psi.PsiNameIdentifierOwner"}
 labelReference ::= qualifiedLabelName {mixin="io.mayasoft.renpy.language.RenPyLabelReferenceMixin"}
 private qualifiedLabelName ::= DOT? name (DOT name)*
-private name ::= IDENTIFIER | EXPRESSION | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | ELIF | WHILE
-private callPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | INIT | PYTHON | DOLLAR | EXPRESSION | OTHER | DOT | LPAREN | RPAREN | COLON | EQUALS
+storeReference ::= qualifiedStoreName {mixin="io.mayasoft.renpy.language.RenPyStoreReferenceMixin"}
+private qualifiedStoreName ::= DOT? name (DOT name)*
+screenReference ::= name {mixin="io.mayasoft.renpy.language.RenPyScreenReferenceMixin"}
+transformReference ::= name {mixin="io.mayasoft.renpy.language.RenPyTransformReferenceMixin"}
+atClause ::= AT transformReference (OTHER? transformReference)*
+private name ::= IDENTIFIER | EXPRESSION | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | ELIF | WHILE | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT
+private callPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | INIT | PYTHON | DOLLAR | EXPRESSION | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | OTHER | DOT | LPAREN | RPAREN | COLON | EQUALS
 private arguments ::= LPAREN argumentPart* RPAREN
-private argumentPart ::= arguments | IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | OTHER | DOT | COLON | EQUALS
+private argumentPart ::= arguments | IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | OTHER | DOT | COLON | EQUALS
 pythonArgumentList ::= LPAREN argumentPart* RPAREN {mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
-sayStatement ::= name? STRING NEWLINE
+sayStatement ::= storeReference? STRING NEWLINE
 pythonStatement ::= initPythonPrefix? PYTHON pythonHeaderPart* COLON NEWLINE pythonBlock {pin=2 mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
 private initPythonPrefix ::= INIT NUMBER? &PYTHON
 private pythonHeaderPart ::= name | DOT
 pythonLine ::= DOLLAR pythonToken* NEWLINE {pin=1 mixin="io.mayasoft.renpy.language.RenPyPythonHostMixin"}
 private pythonBlock ::= INDENT pythonBodyPart* DEDENT
 private pythonBodyPart ::= pythonBlock | pythonToken | NEWLINE
-private pythonToken ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | COLON | EQUALS | OTHER | DOT | LPAREN | RPAREN
+private pythonToken ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | PASS | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | COLON | EQUALS | OTHER | DOT | LPAREN | RPAREN
 private expression ::= expressionPart+
-private expressionPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | INIT | PYTHON | DOLLAR | EXPRESSION | OTHER | DOT | LPAREN | RPAREN | EQUALS
+private expressionPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | INIT | PYTHON | DOLLAR | EXPRESSION | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | OTHER | DOT | LPAREN | RPAREN | EQUALS
 private block ::= INDENT statement* DEDENT
-otherStatement ::= !(LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | DEFINE | DEFAULT | PYTHON | DOLLAR) otherPart+ NEWLINE block?
-private otherPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | COLON | EQUALS | OTHER | DOT | LPAREN | RPAREN
+otherStatement ::= !(LABEL | IF | ELIF | WHILE | PASS | RETURN | MENU | JUMP | CALL | DEFINE | DEFAULT | PYTHON | DOLLAR | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | SCREEN | TRANSFORM | TRANSLATE | OLD | NEW) otherPart+ NEWLINE block?
+private otherPart ::= IDENTIFIER | STRING | NUMBER | LABEL | IF | ELIF | WHILE | RETURN | MENU | JUMP | CALL | SCREEN | TRANSFORM | TRANSLATE | STRINGS | STYLE | OLD | NEW | FROM | INIT | PYTHON | DOLLAR | EXPRESSION | SCENE | SHOW | HIDE | WITH | IMAGE | PLAY | STOP | QUEUE | VOICE | AT | COLON | EQUALS | OTHER | DOT | LPAREN | RPAREN

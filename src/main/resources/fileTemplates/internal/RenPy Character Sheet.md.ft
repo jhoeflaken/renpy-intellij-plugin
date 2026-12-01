@@ -1,0 +1,31 @@
+#set( $H2 = '##' )
+#set( $H3 = '###' )
+# Character Sheet: ${NAME}
+
+$H2 Profile
+- **Name**: ${NAME}
+- **Role**: Protagonist / Supporting / Antagonist
+- **Age**: 
+- **Gender / Pronouns**: 
+- **Occupation / Role**: 
+
+$H2 Visual & Audio Identity
+- **Dialogue Name Color**: `#ffffff`
+- **Default Sprite**: ${NAME}_neutral.png
+- **Expressions & Outfits**:
+  - `neutral`: Normal expression
+  - `happy`: Smiling / joyful
+  - `surprised`: Wide eyes / alert
+  - `sad`: Downcast
+  - `angry`: Frowning / intense
+- **Voice / SFX Notes**: 
+
+$H2 Personality & Background
+- **Core Motivation**: 
+- **Key Relationships**: 
+- **Backstory Summary**: 
+
+$H2 Ren'Py Character Declaration
+```renpy
+define ${NAME} = Character("${NAME}", color="#c8ffc8")
+```

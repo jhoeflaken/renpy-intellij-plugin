@@ -46,12 +46,28 @@ class RenPyParserLexer : LexerBase() {
             RenPyTypes.JUMP -> RenPyPsiTypes.JUMP
             RenPyTypes.CALL -> RenPyPsiTypes.CALL
             RenPyTypes.SCREEN -> RenPyPsiTypes.SCREEN
+            RenPyTypes.TRANSFORM -> RenPyPsiTypes.TRANSFORM
+            RenPyTypes.TRANSLATE -> RenPyPsiTypes.TRANSLATE
+            RenPyTypes.STRINGS -> RenPyPsiTypes.STRINGS
+            RenPyTypes.STYLE -> RenPyPsiTypes.STYLE
+            RenPyTypes.OLD -> RenPyPsiTypes.OLD
+            RenPyTypes.NEW -> RenPyPsiTypes.NEW
             RenPyTypes.FROM -> RenPyPsiTypes.FROM
             RenPyTypes.PASS -> RenPyPsiTypes.PASS
             RenPyTypes.INIT -> RenPyPsiTypes.INIT
             RenPyTypes.PYTHON -> RenPyPsiTypes.PYTHON
             RenPyTypes.DEFINE -> RenPyPsiTypes.DEFINE
             RenPyTypes.DEFAULT -> RenPyPsiTypes.DEFAULT
+            RenPyTypes.SCENE -> RenPyPsiTypes.SCENE
+            RenPyTypes.SHOW -> RenPyPsiTypes.SHOW
+            RenPyTypes.HIDE -> RenPyPsiTypes.HIDE
+            RenPyTypes.WITH -> RenPyPsiTypes.WITH
+            RenPyTypes.IMAGE -> RenPyPsiTypes.IMAGE
+            RenPyTypes.PLAY -> RenPyPsiTypes.PLAY
+            RenPyTypes.STOP -> RenPyPsiTypes.STOP
+            RenPyTypes.QUEUE -> RenPyPsiTypes.QUEUE
+            RenPyTypes.VOICE -> RenPyPsiTypes.VOICE
+            RenPyTypes.AT -> RenPyPsiTypes.AT
             RenPyTypes.EQUALS -> RenPyPsiTypes.EQUALS
             RenPyTypes.NUMBER -> RenPyPsiTypes.NUMBER
             RenPyTypes.DOLLAR -> RenPyPsiTypes.DOLLAR

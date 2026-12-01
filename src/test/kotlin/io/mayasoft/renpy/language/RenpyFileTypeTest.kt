@@ -5,9 +5,12 @@ import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
 class RenpyFileTypeTest : BasePlatformTestCase() {
     fun testRenpyFilesAreRegistered() {
-        val fileType = FileTypeManager.getInstance().getFileTypeByFileName("script.rpy")
+        val scriptFileType = FileTypeManager.getInstance().getFileTypeByFileName("script.rpy")
+        val moduleFileType = FileTypeManager.getInstance().getFileTypeByFileName("module.rpym")
 
-        assertSame(RenpyFileType, fileType)
+        assertSame(RenpyFileType, scriptFileType)
+        assertSame(RenpyFileType, moduleFileType)
         assertSame(RenPyLanguage, RenpyFileType.language)
+        assertNotNull(RenpyFileType.icon)
     }
 }

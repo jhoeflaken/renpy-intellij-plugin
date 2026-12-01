@@ -1,0 +1,5 @@
+# Ren'Py module: ${NAME}
+
+init python:
+    # Ren'Py module initialization
+    pass

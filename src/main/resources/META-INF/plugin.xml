@@ -31,21 +31,119 @@
                   implementationClass="io.mayasoft.renpy.language.RenpyFileType"
                   fieldName="INSTANCE"
                   language="RenPy"
-                  extensions="rpy"/>
+                  extensions="rpy;rpym"/>
         <lang.parserDefinition language="RenPy"
                                implementationClass="io.mayasoft.renpy.language.RenPyParserDefinition"/>
         <annotator language="RenPy" implementationClass="io.mayasoft.renpy.language.RenPyAnnotator"/>
         <lang.syntaxHighlighterFactory language="RenPy"
                                        implementationClass="io.mayasoft.renpy.language.RenPySyntaxHighlighterFactory"/>
+        <lang.commenter language="RenPy"
+                        implementationClass="io.mayasoft.renpy.language.RenPyCommenter"/>
+        <lang.braceMatcher language="RenPy"
+                           implementationClass="io.mayasoft.renpy.language.RenPyBraceMatcher"/>
+        <lang.foldingBuilder language="RenPy"
+                             implementationClass="io.mayasoft.renpy.language.RenPyFoldingBuilder"/>
+        <lang.psiStructureViewFactory language="RenPy"
+                                     implementationClass="io.mayasoft.renpy.structure.RenPyStructureViewFactory"/>
+        <lang.findUsagesProvider language="RenPy"
+                                 implementationClass="io.mayasoft.renpy.refactoring.RenPyFindUsagesProvider"/>
+        <lang.refactoringSupport language="RenPy"
+                                 implementationClass="io.mayasoft.renpy.refactoring.RenPyRefactoringSupportProvider"/>
+        <localInspection language="RenPy"
+                         displayName="Unresolved Ren'Py label"
+                         groupName="Ren'Py"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="io.mayasoft.renpy.inspections.RenPyUnresolvedLabelInspection"/>
+        <localInspection language="RenPy"
+                         displayName="Duplicate Ren'Py label"
+                         groupName="Ren'Py"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="io.mayasoft.renpy.inspections.RenPyDuplicateLabelInspection"/>
+        <localInspection language="RenPy"
+                         displayName="Unresolved Ren'Py screen"
+                         groupName="Ren'Py"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="io.mayasoft.renpy.inspections.RenPyUnresolvedScreenInspection"/>
+        <localInspection language="RenPy"
+                         displayName="Unresolved Ren'Py asset"
+                         groupName="Ren'Py"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="io.mayasoft.renpy.inspections.RenPyUnresolvedAssetInspection"/>
+        <localInspection language="RenPy"
+                         displayName="Unreachable Ren'Py label"
+                         groupName="Ren'Py"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="io.mayasoft.renpy.inspections.RenPyUnreachableLabelInspection"/>
+        <codeInsight.lineMarkerProvider language="RenPy"
+                                        implementationClass="io.mayasoft.renpy.assets.RenPyAssetLineMarkerProvider"/>
+        <lang.documentationProvider language="RenPy"
+                                    implementationClass="io.mayasoft.renpy.doc.RenPyDocumentationProvider"/>
+        <lang.quoteHandler language="RenPy"
+                           implementationClass="io.mayasoft.renpy.language.RenPyQuoteHandler"/>
+        <enterHandlerDelegate implementationClass="io.mayasoft.renpy.language.RenPyEnterHandler"/>
+        <notificationGroup id="RenPy.Notifications" displayType="BALLOON"/>
         <colorSettingsPage implementation="io.mayasoft.renpy.language.RenPyColorSettingsPage"/>
         <fileBasedIndex implementation="io.mayasoft.renpy.lexer.RenPyLabelIndex"/>
+        <fileBasedIndex implementation="io.mayasoft.renpy.lexer.RenPyStoreIndex"/>
+        <fileBasedIndex implementation="io.mayasoft.renpy.lexer.RenPyScreenIndex"/>
+        <fileBasedIndex implementation="io.mayasoft.renpy.lexer.RenPyTransformIndex"/>
         <completion.contributor language="RenPy"
                                 implementationClass="io.mayasoft.renpy.language.RenPyLabelCompletionContributor"/>
+        <completion.contributor language="RenPy"
+                                implementationClass="io.mayasoft.renpy.language.RenPyStoreCompletionContributor"/>
+        <completion.contributor language="RenPy"
+                                implementationClass="io.mayasoft.renpy.language.RenPyScreenCompletionContributor"/>
+        <completion.contributor language="RenPy"
+                                implementationClass="io.mayasoft.renpy.language.RenPyTransformCompletionContributor"/>
+        <completion.contributor language="RenPy"
+                                implementationClass="io.mayasoft.renpy.language.RenPyAssetCompletionContributor"/>
         <lang.elementManipulator forClass="io.mayasoft.renpy.language.RenPyPythonHostMixin"
                                  implementationClass="io.mayasoft.renpy.language.RenPyPythonHostManipulator"/>
+        <directoryProjectGenerator implementation="io.mayasoft.renpy.project.wizard.RenPyProjectGenerator"/>
+        <moduleBuilder builderClass="io.mayasoft.renpy.project.wizard.RenPyModuleBuilder"/>
+
+        <projectConfigurable parentId="language"
+                             instance="io.mayasoft.renpy.project.sdk.RenPySdkConfigurable"
+                             id="io.mayasoft.renpy.settings.RenPySdkConfigurable"
+                             displayName="Ren'Py SDK"/>
+
+        <configurationType implementation="io.mayasoft.renpy.execution.RenPyRunConfigurationType"/>
+        <runConfigurationProducer implementation="io.mayasoft.renpy.execution.RenPyRunConfigurationProducer"/>
 
         <!-- If the plugin is published on JetBrains Marketplace, errors reported by users are available on the plugin page.
              See https://plugins.jetbrains.com/docs/marketplace/error-handler.html#developers-side for details. -->
         <errorHandler implementation="com.intellij.diagnostic.JetBrainsMarketplaceErrorReportSubmitter"/>
     </extensions>
+
+    <actions>
+        <action id="RenPy.NewRenPyFile"
+                class="io.mayasoft.renpy.actions.RenPyCreateFileAction">
+            <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFile"/>
+        </action>
+        <action id="RenPy.ScaffoldFolders"
+                class="io.mayasoft.renpy.actions.RenPyScaffoldFoldersAction">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+        <action id="RenPy.ConfigureLauncher"
+                class="io.mayasoft.renpy.actions.RenPyConfigureLauncherAction">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+        <action id="RenPy.Distribute"
+                class="io.mayasoft.renpy.actions.RenPyDistributeAction">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="BuildMenu" anchor="last"/>
+        </action>
+        <action id="RenPy.StoryFlow"
+                class="io.mayasoft.renpy.actions.RenPyStoryFlowAction">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+        </action>
+    </actions>
 </idea-plugin>

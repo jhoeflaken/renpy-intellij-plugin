@@ -26,11 +26,28 @@ NAME = [a-zA-Z_\u0080-\uFEFE\uFF00-\uFFFF][a-zA-Z_0-9\u0080-\uFEFE\uFF00-\uFFFF]
     "menu"           { return RenPyTypes.MENU; }
     "jump"           { return RenPyTypes.JUMP; }
     "call"           { return RenPyTypes.CALL; }
+    "screen"         { return RenPyTypes.SCREEN; }
+    "transform"      { return RenPyTypes.TRANSFORM; }
+    "translate"      { return RenPyTypes.TRANSLATE; }
+    "strings"        { return RenPyTypes.STRINGS; }
+    "style"          { return RenPyTypes.STYLE; }
+    "old"            { return RenPyTypes.OLD; }
+    "new"            { return RenPyTypes.NEW; }
     "init"           { return RenPyTypes.INIT; }
     "python"         { return RenPyTypes.PYTHON; }
     "define"         { return RenPyTypes.DEFINE; }
     "default"        { return RenPyTypes.DEFAULT; }
     "pass"           { return RenPyTypes.PASS; }
+    "scene"          { return RenPyTypes.SCENE; }
+    "show"           { return RenPyTypes.SHOW; }
+    "hide"           { return RenPyTypes.HIDE; }
+    "with"           { return RenPyTypes.WITH; }
+    "image"          { return RenPyTypes.IMAGE; }
+    "play"           { return RenPyTypes.PLAY; }
+    "stop"           { return RenPyTypes.STOP; }
+    "queue"          { return RenPyTypes.QUEUE; }
+    "voice"          { return RenPyTypes.VOICE; }
+    "at"             { return RenPyTypes.AT; }
     ":"              { return RenPyTypes.COLON; }
     [rR]?\"\"\"     { yybegin(TRIPLE_DQ); return RenPyTypes.STRING; }
     [rR]?\'\'\'      { yybegin(TRIPLE_SQ); return RenPyTypes.STRING; }

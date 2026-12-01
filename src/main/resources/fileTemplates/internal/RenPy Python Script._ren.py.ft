@@ -1,0 +1,4 @@
+"""Ren'Py Python module: ${NAME}"""
+
+# In Ren'Py, files ending in _ren.py are executed as Python in init phase.
+# e.g., renpy.exports

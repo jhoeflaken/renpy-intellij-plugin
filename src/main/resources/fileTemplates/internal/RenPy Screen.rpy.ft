@@ -1,0 +1,9 @@
+# Ren'Py screen: ${NAME}
+
+screen ${NAME}():
+    frame:
+        xalign 0.5
+        yalign 0.5
+        vbox:
+            text "${NAME}"
+            textbutton _("Close") action Hide("${NAME}")

@@ -1,0 +1,25 @@
+#set( $H2 = '##' )
+#set( $H3 = '###' )
+# Story Outline: ${NAME}
+
+$H2 Overview & Premise
+A brief synopsis of the visual novel narrative, core themes, and central conflict.
+
+$H2 Main Characters
+- **Protagonist**: 
+- **Lead / Companion**: 
+- **Antagonist / Foil**: 
+
+$H2 Acts & Branching
+$H3 Act 1: Introduction
+- **Scene Goal**: 
+- **Key Choices**: 
+
+$H3 Act 2: Rising Conflict & Routes
+- **Route A**: 
+- **Route B**: 
+
+$H3 Act 3: Climax & Endings
+- **Good Ending**: 
+- **Bad Ending**: 
+- **True Ending**: 

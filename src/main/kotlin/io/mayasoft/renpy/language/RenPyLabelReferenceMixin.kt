@@ -23,6 +23,9 @@ import io.mayasoft.renpy.psi.RenPyMenuStatement
 import io.mayasoft.renpy.psi.RenPyOtherStatement
 import io.mayasoft.renpy.psi.RenPyPsiTypes
 
+import com.intellij.psi.util.PsiTreeUtil
+import io.mayasoft.renpy.psi.RenPyJumpStatement
+
 abstract class RenPyLabelReferenceMixin(node: ASTNode) : ASTWrapperPsiElement(node), RenPyLabelReference {
     override fun getReference(): PsiReference = RenPyLabelPsiReference(this)
     override fun getReferences(): Array<PsiReference> = arrayOf(reference)
@@ -49,6 +52,22 @@ private class RenPyLabelPsiReference(element: RenPyLabelReference) :
             candidates += labelsIn(other).declarations[name].orEmpty()
         }
         return candidates.map { PsiElementResolveResult(it) }.toTypedArray()
+    }
+
+    override fun handleElementRename(newElementName: String): PsiElement {
+        val currentText = element.text
+        val newText = if (currentText.startsWith('.')) {
+            if (newElementName.startsWith('.')) newElementName else ".$newElementName"
+        } else {
+            newElementName
+        }
+        val newFile = RenPyElementFactory.createFile(element.project, "jump $newText\n")
+        val jumpStmt = PsiTreeUtil.findChildOfType(newFile, RenPyJumpStatement::class.java)
+        val newRef = jumpStmt?.labelReference
+        if (newRef != null) {
+            return element.replace(newRef)
+        }
+        return element
     }
 }
 

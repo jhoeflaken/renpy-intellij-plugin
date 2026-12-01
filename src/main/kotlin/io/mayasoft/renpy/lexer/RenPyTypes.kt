@@ -125,6 +125,51 @@ object RenPyTypes {
     @JvmField
     val DEFAULT = token("DEFAULT")
 
+    @JvmField
+    val SCENE = token("SCENE")
+
+    @JvmField
+    val SHOW = token("SHOW")
+
+    @JvmField
+    val HIDE = token("HIDE")
+
+    @JvmField
+    val WITH = token("WITH")
+
+    @JvmField
+    val IMAGE = token("IMAGE")
+
+    @JvmField
+    val PLAY = token("PLAY")
+
+    @JvmField
+    val STOP = token("STOP")
+
+    @JvmField
+    val QUEUE = token("QUEUE")
+
+    @JvmField
+    val VOICE = token("VOICE")
+
+    @JvmField
+    val AT = token("AT")
+
+    @JvmField
+    val TRANSLATE = token("TRANSLATE")
+
+    @JvmField
+    val STRINGS = token("STRINGS")
+
+    @JvmField
+    val STYLE = token("STYLE")
+
+    @JvmField
+    val OLD = token("OLD")
+
+    @JvmField
+    val NEW = token("NEW")
+
     // --------------------------------------------------
     // Operators
     // --------------------------------------------------

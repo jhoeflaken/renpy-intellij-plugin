@@ -26,12 +26,25 @@ class RenPySyntaxHighlighterTest : BasePlatformTestCase() {
         assertEquals(listOf(RenPySyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(RenPyTypes.LABEL).toList())
         assertEquals(listOf(RenPySyntaxHighlighter.STRING), highlighter.getTokenHighlights(RenPyTypes.STRING).toList())
         assertEquals(listOf(RenPySyntaxHighlighter.COMMENT), highlighter.getTokenHighlights(RenPyTypes.COMMENT).toList())
-        for (type in listOf(RenPyTypes.MENU, RenPyTypes.JUMP, RenPyTypes.CALL)) {
+        for (type in listOf(RenPyTypes.MENU, RenPyTypes.JUMP, RenPyTypes.CALL,
+            RenPyTypes.SCENE, RenPyTypes.SHOW, RenPyTypes.HIDE, RenPyTypes.WITH,
+            RenPyTypes.IMAGE, RenPyTypes.PLAY, RenPyTypes.STOP, RenPyTypes.QUEUE, RenPyTypes.VOICE,
+            RenPyTypes.SCREEN, RenPyTypes.TRANSFORM,
+            RenPyTypes.TRANSLATE, RenPyTypes.STRINGS, RenPyTypes.STYLE, RenPyTypes.OLD, RenPyTypes.NEW)) {
             assertEquals(listOf(RenPySyntaxHighlighter.KEYWORD), highlighter.getTokenHighlights(type).toList())
         }
-        val controlFlow = lex(highlighter.highlightingLexer, "menu jump call menu_item")
+        val controlFlow = lex(highlighter.highlightingLexer, "menu jump call menu_item scene show hide with image play stop queue voice screen transform translate strings style old new")
             .filter { it.type != RenPyTypes.WHITE_SPACE }
-        assertEquals(listOf(RenPyTypes.MENU, RenPyTypes.JUMP, RenPyTypes.CALL, RenPyTypes.IDENTIFIER), controlFlow.map { it.type })
+        assertEquals(
+            listOf(
+                RenPyTypes.MENU, RenPyTypes.JUMP, RenPyTypes.CALL, RenPyTypes.IDENTIFIER,
+                RenPyTypes.SCENE, RenPyTypes.SHOW, RenPyTypes.HIDE, RenPyTypes.WITH,
+                RenPyTypes.IMAGE, RenPyTypes.PLAY, RenPyTypes.STOP, RenPyTypes.QUEUE, RenPyTypes.VOICE,
+                RenPyTypes.SCREEN, RenPyTypes.TRANSFORM,
+                RenPyTypes.TRANSLATE, RenPyTypes.STRINGS, RenPyTypes.STYLE, RenPyTypes.OLD, RenPyTypes.NEW
+            ),
+            controlFlow.map { it.type }
+        )
         assertEmpty(highlighter.getTokenHighlights(RenPyTypes.BAD_CHARACTER).toList())
     }
 

@@ -1,0 +1,7 @@
+# Ren'Py script: ${NAME}
+
+label ${NAME}:
+    # Script execution starts here.
+    "Hello, world!"
+
+    return

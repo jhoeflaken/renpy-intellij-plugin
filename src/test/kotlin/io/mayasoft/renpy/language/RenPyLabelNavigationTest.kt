@@ -82,7 +82,9 @@ class RenPyLabelNavigationTest : BasePlatformTestCase() {
         assertNull(duplicate.resolve())
         assertNull(file.findReferenceAt(source.indexOf("missing"))!!.resolve())
         assertNull(file.findReferenceAt(source.indexOf("target")))
-        assertNull(file.findReferenceAt(source.indexOf("inventory")))
+        val inventoryRef = file.findReferenceAt(source.indexOf("inventory"))
+        assertNotNull(inventoryRef)
+        assertNull(inventoryRef?.resolve())
     }
 
     fun testResolutionUpdatesAfterUnsavedEdit() {

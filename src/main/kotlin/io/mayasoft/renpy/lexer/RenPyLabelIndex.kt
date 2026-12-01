@@ -66,7 +66,11 @@ class RenPyLabelIndex : ScalarIndexExtension<String>() {
         private val NAME_TOKENS = setOf(
             RenPyTypes.IDENTIFIER, RenPyTypes.EXPRESSION, RenPyTypes.MENU,
             RenPyTypes.JUMP, RenPyTypes.CALL, RenPyTypes.SCREEN, RenPyTypes.FROM,
-            RenPyTypes.INIT, RenPyTypes.PYTHON, RenPyTypes.ELIF, RenPyTypes.WHILE
+            RenPyTypes.INIT, RenPyTypes.PYTHON, RenPyTypes.ELIF, RenPyTypes.WHILE,
+            RenPyTypes.SCENE, RenPyTypes.SHOW, RenPyTypes.HIDE, RenPyTypes.WITH,
+            RenPyTypes.IMAGE, RenPyTypes.PLAY, RenPyTypes.STOP, RenPyTypes.QUEUE, RenPyTypes.VOICE,
+            RenPyTypes.TRANSFORM, RenPyTypes.TRANSLATE, RenPyTypes.STRINGS, RenPyTypes.STYLE,
+            RenPyTypes.OLD, RenPyTypes.NEW, RenPyTypes.AT
         )
 
         private fun isName(type: IElementType?) = type in NAME_TOKENS
