@@ -1,0 +1,15 @@
+{
+  parserClass="io.mayasoft.renpy.proof.ProofParser"
+  psiPackage="io.mayasoft.renpy.proof.psi"
+  psiImplPackage="io.mayasoft.renpy.proof.psi.impl"
+  elementTypeHolderClass="io.mayasoft.renpy.proof.psi.ProofTypes"
+  elementTypeClass="io.mayasoft.renpy.proof.ProofElementType"
+  tokenTypeClass="io.mayasoft.renpy.proof.ProofTokenType"
+}
+
+proofFile ::= statement*
+private statement ::= labelStatement | ifStatement | returnStatement | passStatement
+labelStatement ::= LABEL IDENTIFIER COLON NEWLINE INDENT statement* DEDENT
+ifStatement ::= IF IDENTIFIER COLON NEWLINE INDENT statement* DEDENT
+returnStatement ::= RETURN NEWLINE
+passStatement ::= PASS NEWLINE

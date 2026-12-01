@@ -267,4 +267,71 @@ class RenPyLogicalLineScannerTest {
         assertEquals(0, lines[0].indent)
         assertEquals(0, lines[1].indent)
     }
+
+    @Test
+    fun `ordinary quoted strings span physical lines and preserve offsets`() {
+        val source = "    'first\r\n# still text ( )\r\nlast'\r\nreturn"
+        val result = scan(source)
+
+        assertTrue(result.diagnostics.isEmpty())
+        assertEquals(2, result.logicalLines.size)
+        assertEquals(4, result.logicalLines[0].indent)
+        assertEquals(4, result.logicalLines[0].startOffset)
+        assertEquals(source.indexOf("\r\nreturn"), result.logicalLines[0].endOffset)
+        assertEquals(3, result.logicalLines[0].endLineNumber)
+        assertEquals(4, result.logicalLines[1].startLineNumber)
+        assertTrue(result.logicalLines[0].content.contains("# still text ( )"))
+    }
+
+    @Test
+    fun `comments and quoted delimiters do not end a bracket continuation`() {
+        val source = "\$ values = [\n    \"(]#\", # comment\n    2,\n]\nreturn"
+        val result = scan(source)
+
+        assertTrue(result.diagnostics.isEmpty())
+        assertEquals(2, result.logicalLines.size)
+        assertEquals(4, result.logicalLines[0].endLineNumber)
+        assertEquals("return", result.logicalLines[1].content)
+    }
+
+    @Test
+    fun `backtick quoted strings can contain comment and bracket characters`() {
+        val result = scan("`text # ([\ncontinued`\nreturn")
+
+        assertTrue(result.diagnostics.isEmpty())
+        assertEquals(2, result.logicalLines.size)
+        assertEquals(2, result.logicalLines[0].endLineNumber)
+        assertEquals("return", result.logicalLines[1].content)
+    }
+
+    @Test
+    fun `leading BOM is excluded from the first logical line`() {
+        val result = scan("\uFEFFlabel start:\n    return")
+
+        assertEquals("label start:", result.logicalLines.first().content)
+        assertEquals(1, result.logicalLines.first().startOffset)
+    }
+
+    @Test
+    fun `whitespace after a continuation backslash is invalid`() {
+        val result = scan("\$ value = 1 + \\ \n    2")
+
+        assertTrue(result.diagnostics.any { it.code == DiagnosticCode.INVALID_LINE_CONTINUATION })
+    }
+
+    @Test
+    fun `escaped newline does not escape the next line's closing quote`() {
+        val result = scan("\"first\\\n\"\nreturn")
+
+        assertTrue(result.diagnostics.isEmpty())
+        assertEquals(2, result.logicalLines.size)
+        assertEquals("return", result.logicalLines.last().content)
+    }
+
+    @Test
+    fun `comment after a continuation backslash is invalid`() {
+        val result = scan("\$ value = 1 + \\# comment\n    2")
+
+        assertTrue(result.diagnostics.any { it.code == DiagnosticCode.INVALID_LINE_CONTINUATION })
+    }
 }
