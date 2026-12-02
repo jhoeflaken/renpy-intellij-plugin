@@ -14,7 +14,7 @@
 - **SDK Path Settings UX:** Enhanced `RenPySdkConfigurable` so that when no custom SDK path is configured, the auto-detected SDK path is prefilled directly into the input field while explicitly reporting via the status label that no custom path is set (using auto-detected).
 - **Code Analysis & Inspection Descriptions:** Added standard HTML inspection descriptions for all Ren'Py inspections, modernized deprecated VFS and file chooser API usages (`guessProjectDir`, modern descriptor builders), and eliminated compiler and extension analysis warnings across the codebase.
 
-## [1.0.0] - 2026-12-01
+## 1.0.0 - 2026-12-01
 
 ### Added
 - **Core Syntax & Grammars:** Complete grammar support for Ren'Py scripts (`.rpy`, `.rpym`, `_ren.py`), statements (`label`, `jump`, `call`, `scene`, `show`, `hide`, `with`, `image`, `play`, `stop`, `queue`, `voice`), screen language (`screen`, UI blocks), ATL/transforms (`transform`), translations (`translate`, `old`/`new` strings) and multi-host Python injection (`$`, `python:`, expressions).

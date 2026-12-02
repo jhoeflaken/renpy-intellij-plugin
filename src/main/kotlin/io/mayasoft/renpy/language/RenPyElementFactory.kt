@@ -12,12 +12,12 @@ object RenPyElementFactory {
         return PsiFileFactory.getInstance(project).createFileFromText("temp.rpy", RenpyFileType, text) as RenPyFile
     }
 
-    fun createLabelDeclaration(project: Project, name: String): RenPyLabelDeclaration {
-        val file = createFile(project, "label $name:\n    pass\n")
-        val labelStmt = PsiTreeUtil.findChildOfType(file, RenPyLabelStatement::class.java)
-            ?: error("Failed to create label statement for $name")
-        return labelStmt.labelDeclaration ?: error("Failed to create label declaration for $name")
-    }
+//    fun createLabelDeclaration(project: Project, name: String): RenPyLabelDeclaration {
+//        val file = createFile(project, "label $name:\n    pass\n")
+//        val labelStmt = PsiTreeUtil.findChildOfType(file, RenPyLabelStatement::class.java)
+//            ?: error("Failed to create label statement for $name")
+//        return labelStmt.labelDeclaration ?: error("Failed to create label declaration for $name")
+//    }
 
     fun createIdentifier(project: Project, name: String): PsiElement {
         val file = createFile(project, "label $name:\n    pass\n")

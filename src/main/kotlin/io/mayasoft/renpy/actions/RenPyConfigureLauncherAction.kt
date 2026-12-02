@@ -12,7 +12,7 @@ import java.io.File
 
 @Suppress("ActionPresentationInstantiatedInCtor")
 class RenPyConfigureLauncherAction : AnAction(
-    "Configure Ren'Py Launcher Integration (.edit.py)",
+    "Configure ren'py launcher integration (.edit.py)",
     "Generate .edit.py to enable seamless opening of scripts and errors from the official Ren'Py Launcher",
     RenPyIcons.FILE
 ) {
