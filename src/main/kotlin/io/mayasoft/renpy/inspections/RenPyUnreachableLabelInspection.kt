@@ -11,6 +11,20 @@ import com.intellij.psi.search.searches.ReferencesSearch
 import io.mayasoft.renpy.psi.RenPyLabelDeclaration
 import io.mayasoft.renpy.psi.RenPyLabelStatement
 
+private val KNOWN_ENTRY_POINTS = setOf(
+    "start",
+    "splashscreen",
+    "after_load",
+    "main_menu",
+    "before_main_menu",
+    "quit",
+    "after_warp",
+    "hide_windows",
+    "lint",
+    "save_overworld",
+    "load_overworld"
+)
+
 class RenPyUnreachableLabelInspection : LocalInspectionTool() {
 
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor {
@@ -37,22 +51,6 @@ class RenPyUnreachableLabelInspection : LocalInspectionTool() {
                 super.visitElement(element)
             }
         }
-    }
-
-    companion object {
-        val KNOWN_ENTRY_POINTS = setOf(
-            "start",
-            "splashscreen",
-            "after_load",
-            "main_menu",
-            "before_main_menu",
-            "quit",
-            "after_warp",
-            "hide_windows",
-            "lint",
-            "save_overworld",
-            "load_overworld"
-        )
     }
 }
 

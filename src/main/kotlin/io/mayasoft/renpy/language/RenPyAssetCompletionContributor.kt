@@ -37,7 +37,7 @@ class RenPyAssetCompletionContributor : CompletionContributor() {
                     val isImageContext = sceneStmt != null || showStmt != null || hideStmt != null ||
                             lineText.matches(Regex(""".*\b(scene|show|hide)\s+([a-zA-Z0-9_ ]*)$"""))
                     val isAudioContext = playStmt != null || queueStmt != null || voiceStmt != null ||
-                            lineText.matches(Regex(""".*\b(play\s+(music|sound|voice)|queue\s+(music|sound)|voice)\s+([a-zA-Z0-9_\"'/.]*)$"""))
+                            lineText.matches(Regex(""".*\b(play\s+(music|sound|voice)|queue\s+(music|sound)|voice)\s+([a-zA-Z0-9_"'./]*)$"""))
 
                     if (isImageContext && !lineText.contains(" at ") && !lineText.contains(" screen ")) {
                         for (imageName in RenPyAssetUtil.getAllImageNames(project)) {

@@ -1,13 +1,11 @@
 package io.mayasoft.renpy.execution
 
 import com.intellij.execution.configurations.ConfigurationFactory
-import com.intellij.execution.configurations.ConfigurationType
 import com.intellij.execution.configurations.ConfigurationTypeBase
 import com.intellij.execution.configurations.ConfigurationTypeUtil
 import com.intellij.execution.configurations.RunConfiguration
 import com.intellij.openapi.project.Project
 import io.mayasoft.renpy.RenPyIcons
-import javax.swing.Icon
 
 class RenPyRunConfigurationType : ConfigurationTypeBase(
     ID,

@@ -3,6 +3,7 @@ package io.mayasoft.renpy.execution
 import com.intellij.execution.filters.Filter
 import com.intellij.execution.filters.OpenFileHyperlinkInfo
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
@@ -18,8 +19,8 @@ class RenPyLintConsoleFilter(private val project: Project) : Filter {
         // File "game/options.rpy", line 25
         // C:\path\game\script.rpy:15
         private val PATTERNS = listOf(
-            Pattern.compile("""(?:^|\s)(?<file>[a-zA-Z0-9_.\-/\\]+\.rpy(?:m)?):(?<line>\d+)"""),
-            Pattern.compile("""File "(?<file>[^"]+\.rpy(?:m)?)", line (?<line>\d+)""")
+            Pattern.compile("""(?:^|\s)(?<file>[a-zA-Z0-9_.\-/\\]+\.rpym?):(?<line>\d+)"""),
+            Pattern.compile("""File "(?<file>[^"]+\.rpym?)", line (?<line>\d+)""")
         )
     }
 
@@ -63,7 +64,7 @@ class RenPyLintConsoleFilter(private val project: Project) : Filter {
             return VfsUtil.findFileByIoFile(file, true)
         }
 
-        val baseDir = project.baseDir
+        val baseDir = project.guessProjectDir()
         if (baseDir != null) {
             val direct = baseDir.findFileByRelativePath(filePath)
             if (direct != null && direct.isValid) return direct

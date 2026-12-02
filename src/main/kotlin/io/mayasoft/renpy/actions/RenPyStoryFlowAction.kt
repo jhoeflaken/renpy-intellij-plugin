@@ -8,6 +8,7 @@ import io.mayasoft.renpy.flow.RenPyStoryFlowBuilder
 import io.mayasoft.renpy.flow.RenPyStoryFlowDialog
 import io.mayasoft.renpy.language.RenPyFile
 
+@Suppress("ActionPresentationInstantiatedInCtor")
 class RenPyStoryFlowAction : AnAction(
     "Visualize Story Flow (Graph & Outline)...",
     "Generate and visualize the narrative flow graph of labels, jumps, calls, and menus",

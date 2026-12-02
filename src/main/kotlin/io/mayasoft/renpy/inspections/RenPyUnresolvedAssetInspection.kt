@@ -11,6 +11,8 @@ import io.mayasoft.renpy.psi.RenPyPlayStatement
 import io.mayasoft.renpy.psi.RenPyQueueStatement
 import io.mayasoft.renpy.psi.RenPyVoiceStatement
 
+private val STRING_LITERAL_REGEX = Regex(""""([^"]+)"|'([^']+)'""")
+
 class RenPyUnresolvedAssetInspection : LocalInspectionTool() {
 
     override fun buildVisitor(holder: ProblemsHolder, isOnTheFly: Boolean): PsiElementVisitor {
@@ -19,7 +21,7 @@ class RenPyUnresolvedAssetInspection : LocalInspectionTool() {
                 when (element) {
                     is RenPyPlayStatement, is RenPyQueueStatement, is RenPyVoiceStatement -> {
                         val text = element.text
-                        val stringMatches = Regex("""\"([^\"]+)\"|\'([^\']+)\'""").findAll(text)
+                        val stringMatches = STRING_LITERAL_REGEX.findAll(text)
                         for (match in stringMatches) {
                             val path = match.groupValues[1].ifEmpty { match.groupValues[2] }
                             if (path.contains('.') || path.contains('/')) {
@@ -33,7 +35,7 @@ class RenPyUnresolvedAssetInspection : LocalInspectionTool() {
                     }
                     is RenPyImageStatement -> {
                         val text = element.text
-                        val stringMatches = Regex("""\"([^\"]+)\"|\'([^\']+)\'""").findAll(text)
+                        val stringMatches = STRING_LITERAL_REGEX.findAll(text)
                         for (match in stringMatches) {
                             val path = match.groupValues[1].ifEmpty { match.groupValues[2] }
                             if (path.contains('.') || path.contains('/')) {

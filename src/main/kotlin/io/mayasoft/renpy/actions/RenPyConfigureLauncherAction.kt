@@ -4,13 +4,13 @@ import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import io.mayasoft.renpy.RenPyIcons
 import io.mayasoft.renpy.launcher.RenPyEditPyGenerator
 import io.mayasoft.renpy.project.sdk.RenPyProjectSdkSettings
 import java.io.File
 
+@Suppress("ActionPresentationInstantiatedInCtor")
 class RenPyConfigureLauncherAction : AnAction(
     "Configure Ren'Py Launcher Integration (.edit.py)",
     "Generate .edit.py to enable seamless opening of scripts and errors from the official Ren'Py Launcher",
@@ -41,7 +41,7 @@ class RenPyConfigureLauncherAction : AnAction(
                     .getNotificationGroup("RenPy.Notifications")
                     .createNotification("Ren'Py Launcher Integration", message, NotificationType.INFORMATION)
                     .notify(project)
-            } catch (ex: Exception) {
+            } catch (_: Exception) {
                 Messages.showInfoMessage(project, message, "Ren'Py Launcher Integration")
             }
         } catch (ex: Exception) {

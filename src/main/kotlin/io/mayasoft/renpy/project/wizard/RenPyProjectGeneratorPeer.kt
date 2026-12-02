@@ -8,7 +8,7 @@ import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-@Suppress("DEPRECATION")
+@Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
 class RenPyProjectGeneratorPeer(
     private val settings: RenPyProjectSettings = RenPyProjectSettings()
 ) : ProjectGeneratorPeer<RenPyProjectSettings> {
@@ -23,6 +23,7 @@ class RenPyProjectGeneratorPeer(
         mainComponent = panel
     }
 
+    @Deprecated("Deprecated in ProjectGeneratorPeer")
     override fun getComponent(): JComponent = mainComponent
 
     override fun getSettings(): RenPyProjectSettings {
@@ -44,6 +45,7 @@ class RenPyProjectGeneratorPeer(
 
     override fun isBackgroundJobRunning(): Boolean = false
 
+    @Deprecated("Deprecated in ProjectGeneratorPeer")
     override fun addSettingsStateListener(listener: WebProjectGenerator.SettingsStateListener) {
     }
 }

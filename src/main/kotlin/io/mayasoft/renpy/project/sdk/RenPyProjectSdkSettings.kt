@@ -15,7 +15,10 @@ class RenPyProjectSdkSettings : PersistentStateComponent<RenPyProjectSdkSettings
 
     data class State(
         var sdkPath: String? = null,
-        var customExecutablePath: String? = null
+        var customExecutablePath: String? = null,
+        var hideCompiledFiles: Boolean = true,
+        var hideRuntimeLogs: Boolean = true,
+        var hideCacheAndSaves: Boolean = true
     )
 
     private var myState = State()
@@ -32,10 +35,29 @@ class RenPyProjectSdkSettings : PersistentStateComponent<RenPyProjectSdkSettings
             myState.sdkPath = value
         }
 
+    @Suppress("unused")
     var customExecutablePath: String?
         get() = myState.customExecutablePath
         set(value) {
             myState.customExecutablePath = value
+        }
+
+    var hideCompiledFiles: Boolean
+        get() = myState.hideCompiledFiles
+        set(value) {
+            myState.hideCompiledFiles = value
+        }
+
+    var hideRuntimeLogs: Boolean
+        get() = myState.hideRuntimeLogs
+        set(value) {
+            myState.hideRuntimeLogs = value
+        }
+
+    var hideCacheAndSaves: Boolean
+        get() = myState.hideCacheAndSaves
+        set(value) {
+            myState.hideCacheAndSaves = value
         }
 
     fun getEffectiveSdkPath(): String? {

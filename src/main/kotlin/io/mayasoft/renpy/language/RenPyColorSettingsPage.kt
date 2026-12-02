@@ -9,7 +9,7 @@ import io.mayasoft.renpy.i18n.MessageBundle
 import javax.swing.Icon
 
 class RenPyColorSettingsPage : ColorSettingsPage {
-    override fun getIcon(): Icon? = RenpyFileType.icon
+    override fun getIcon(): Icon = RenpyFileType.icon
     override fun getHighlighter(): SyntaxHighlighter = RenPySyntaxHighlighter()
     override fun getDemoText(): String = """
         # A short Ren'Py scene

@@ -30,11 +30,12 @@ class RenPyDocumentationProviderTest : BasePlatformTestCase() {
 
         val charDoc = provider.generateDoc(null, myFixture.configureByText("dummy4.rpy", "Character").findElementAt(2))
         assertNotNull("Should provide documentation for 'Character'", charDoc)
-        assertTrue(charDoc!!.contains("Character(name, ...)"))
+        assertTrue(charDoc!!.contains("Character"))
+        assertTrue(charDoc.contains("what_prefix"))
 
         val configDoc = provider.generateDoc(null, myFixture.configureByText("dummy5.rpy", "define config.name = \"Title\"").findElementAt(10))
         assertNotNull("Should provide documentation for 'config.name'", configDoc)
-        assertTrue(configDoc!!.contains("config.name = \"Title\""))
+        assertTrue(configDoc!!.contains("config.name"))
 
         val pauseDoc = provider.generateDoc(null, myFixture.configureByText("dummy6.rpy", "\$ renpy.pause(1.0)").findElementAt(5))
         assertNotNull("Should provide documentation for 'renpy.pause'", pauseDoc)
@@ -102,5 +103,61 @@ class RenPyDocumentationProviderTest : BasePlatformTestCase() {
         val audioDoc = provider.generateDoc(audioFile, null)
         assertNotNull(audioDoc)
         assertTrue(audioDoc!!.contains("theme.ogg"))
+    }
+
+    fun testGetCustomDocumentationElementAndCharacterParams() {
+        val file = myFixture.configureByText(
+            "script.rpy",
+            """
+            define e = Character("Eileen", color="#c8ffc8", what_prefix="~")
+            $ renpy.pause(2.0)
+            """.trimIndent()
+        )
+
+        val provider = RenPyDocumentationProvider()
+
+        // Test custom doc element on Character
+        val charOffset = file.text.indexOf("Character")
+        val charElement = file.findElementAt(charOffset)
+        assertNotNull(charElement)
+        val customElement = provider.getCustomDocumentationElement(myFixture.editor, file, charElement, charOffset)
+        assertNotNull(customElement)
+        val charDoc = provider.generateDoc(customElement, charElement)
+        assertNotNull(charDoc)
+        assertTrue(charDoc!!.contains("Character"))
+
+        // Test custom doc element on what_prefix parameter
+        val paramOffset = file.text.indexOf("what_prefix")
+        val paramElement = file.findElementAt(paramOffset)
+        assertNotNull(paramElement)
+        val paramDoc = provider.generateDoc(paramElement, paramElement)
+        assertNotNull(paramDoc)
+        assertTrue(paramDoc!!.contains("what_prefix"))
+        assertTrue(paramDoc.contains("Character Parameter"))
+
+        // Test custom doc on renpy.pause
+        val pauseOffset = file.text.indexOf("pause")
+        val pauseElement = file.findElementAt(pauseOffset)
+        assertNotNull(pauseElement)
+        val pauseDoc = provider.generateDoc(pauseElement, pauseElement)
+        assertNotNull(pauseDoc)
+        assertTrue(pauseDoc!!.contains("renpy.pause"))
+
+        // Test custom doc on color parameter
+        val colorOffset = file.text.indexOf("color")
+        val colorElement = file.findElementAt(colorOffset)
+        assertNotNull(colorElement)
+        val colorDoc = provider.generateDoc(colorElement, colorElement)
+        assertNotNull(colorDoc)
+        assertTrue(colorDoc!!.contains("color"))
+        assertTrue(colorDoc.contains("Character Parameter"))
+
+        // Test doc on define keyword
+        val defineOffset = file.text.indexOf("define")
+        val defineElement = file.findElementAt(defineOffset)
+        assertNotNull(defineElement)
+        val defineDoc = provider.generateDoc(defineElement, defineElement)
+        assertNotNull(defineDoc)
+        assertTrue(defineDoc!!.contains("define"))
     }
 }

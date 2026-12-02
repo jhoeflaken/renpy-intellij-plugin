@@ -9,6 +9,7 @@ import io.mayasoft.renpy.RenPyIcons
 import io.mayasoft.renpy.execution.RenPyRunConfiguration
 import io.mayasoft.renpy.execution.RenPyRunConfigurationType
 
+@Suppress("ActionPresentationInstantiatedInCtor")
 class RenPyDistributeAction : AnAction(
     "Build Ren'Py Distribution...",
     "Build standalone distribution packages (PC, Mac, Linux) for the current Ren'Py project",

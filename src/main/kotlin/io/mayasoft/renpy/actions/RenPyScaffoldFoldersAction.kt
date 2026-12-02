@@ -10,6 +10,7 @@ import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.openapi.vfs.VirtualFile
 import io.mayasoft.renpy.RenPyIcons
 
+@Suppress("ActionPresentationInstantiatedInCtor")
 class RenPyScaffoldFoldersAction : AnAction(
     "Scaffold Ren'Py Folders",
     "Creates missing standard Ren'Py folders (game, images, audio, gui, tl)",

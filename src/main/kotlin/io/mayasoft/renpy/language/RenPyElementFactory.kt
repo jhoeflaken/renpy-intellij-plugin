@@ -24,4 +24,11 @@ object RenPyElementFactory {
         val labelStmt = PsiTreeUtil.findChildOfType(file, RenPyLabelStatement::class.java)
         return labelStmt?.labelDeclaration?.firstChild ?: file.firstChild
     }
+
+    fun createStringLiteral(project: Project, text: String): PsiElement {
+        val file = createFile(project, "define temp = $text\n")
+        return PsiTreeUtil.findChildOfType(file, io.mayasoft.renpy.psi.RenPyStoreValue::class.java)?.firstChild
+            ?: file.findElementAt(file.text.indexOf(text))
+            ?: file.firstChild
+    }
 }

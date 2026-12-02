@@ -20,24 +20,24 @@ class RenPyRunSettingsEditor(private val project: Project) : SettingsEditor<RenP
 
     init {
         gameDirectoryField.addBrowseFolderListener(
-            "Select Game Project Directory",
-            "Choose the root folder of the Ren'Py project (containing game/ folder)",
             project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
+                .withTitle("Select Game Project Directory")
+                .withDescription("Choose the root folder of the Ren'Py project (containing game/ folder)")
         )
 
         sdkPathField.addBrowseFolderListener(
-            "Select Ren'Py SDK Directory (Optional)",
-            "Leave blank to use project SDK setting",
             project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
+                .withTitle("Select Ren'Py SDK Directory (Optional)")
+                .withDescription("Leave blank to use project SDK setting")
         )
 
         panel = FormBuilder.createFormBuilder()
-            .addLabeledComponent("Game Directory:", gameDirectoryField)
+            .addLabeledComponent("Game directory:", gameDirectoryField)
             .addLabeledComponent("Command:", commandComboBox)
-            .addLabeledComponent("SDK Path Override (Optional):", sdkPathField)
-            .addLabeledComponent("Additional Arguments:", additionalArgsField)
+            .addLabeledComponent("SDK path override (optional):", sdkPathField)
+            .addLabeledComponent("Additional arguments:", additionalArgsField)
             .panel
     }
 

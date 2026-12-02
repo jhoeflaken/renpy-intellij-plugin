@@ -190,12 +190,18 @@ Om de maximale waarde voor ontwikkelaars te realiseren met minimale wrijving en 
 1. **Hover Documentation & Quick Documentation:**
    - [x] `RenPyDocumentationProvider` voor Ren'Py statements, keywords, built-in variabelen (`config.*`, `gui.*`, `renpy.*`) en ATL eigenschappen.
    - [x] Rendering van Quick Doc popups (`Ctrl+Q` / `F1`) met beschrijvingen, parameters en links naar de officiële Ren'Py documentatie.
+   - [x] Verbeterde hover- en target-resolutie (`getCustomDocumentationElement`) zodat hover-documentatie overal naadloos werkt op built-in functies (`Character`, `renpy.*`), Character parameters (`who_outlines`, `what_prefix`) en variabelen, zowel in Ren'Py-code als binnen geïnjecteerde Python-expressies.
 2. **Editor Typing Handlers & Formatting:**
    - [x] `RenPyQuoteHandler`: automatische haakjes- en quote-afsluiting (`"`, `'`) en correcte escape-afhandeling.
    - [x] `RenPyEnterHandler` / Inspringingshulp: automatisch inspringen met 4 spaties na regels die eindigen op `:` en behoud van inspringing bij multiline dialoog.
-3. **Ren'Py Launcher Integratie (`.edit.py`):**
+3. **Ren'Py Launcher Integratie (`.edit.py`) & In-Editor Compiler/Runtime Feedback:**
    - [x] Implementatie van `.edit.py` integratiebestand en configuratieactie zodat projecten en foutmeldingen vanuit de officiële Ren'Py Launcher direct geopend kunnen worden in PyCharm/IntelliJ op het exacte regelnummer (`RenPyEditPyGenerator`, `RenPyConfigureLauncherAction`).
-4. **SDK Packaging & Build Tools:**
+   - [x] **In-editor Compiler & Traceback Feedback:** Automatische detectie en synchronisatie van `errors.txt` (compileer/parserfouten) en `traceback.txt` (runtime crash dumps) gegenereerd door Ren'Py (`RenPyRuntimeErrorParser`, `RenPyRuntimeErrorAnnotator`). Foutregels worden direct als inline fout-annotaties en stacktrace-tooltips op de exacte bronregels in de geopende `.rpy`-editor getoond.
+4. **Uitbreiding Ren'Py Built-in API Catalogus & Python Stubs:**
+   - [x] Gecentraliseerde catalogus (`RenPyBuiltInCatalog`) met metadata voor `Character`, transities, `renpy.*` API en configuratievariabelen.
+   - [x] Uitgebreide code completion (`RenPyBuiltInCompletionContributor`) voor `Character`, transities, displayables en API-functies in alle script- en expressie-contexten.
+   - [x] Generatie van Ren'Py type-stubs (`.pyi` / Python SDK stubs via `RenPyStubGenerator` en `RenPyStubRootsProvider`) voor native PyCharm code completion en type-analyse binnen `$`, `python:` en `define/default` expressies.
+5. **SDK Packaging & Build Tools:**
    - [x] Run/Action integratie voor Ren'Py build- en distributiecommando's via de geconfigureerde SDK (`RenPyDistributeAction`, `RenPyRunConfigurationType` distribute factory).
 
 ### Sprint 7: Flow Visualisatie, Geavanceerde Inspecties & Release/Marketplace Gereedheid (1.0 Afronding)

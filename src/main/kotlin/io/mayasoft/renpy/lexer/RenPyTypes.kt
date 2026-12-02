@@ -11,6 +11,7 @@ import io.mayasoft.renpy.language.RenPyLanguage
  *
  * Grammar-Kit will reference these token types in the BNF grammar.
  */
+@Suppress("unused")
 object RenPyTypes {
 
     // --------------------------------------------------

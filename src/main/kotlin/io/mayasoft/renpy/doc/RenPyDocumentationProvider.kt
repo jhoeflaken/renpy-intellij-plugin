@@ -1,34 +1,23 @@
 package io.mayasoft.renpy.doc
 
 import com.intellij.lang.documentation.AbstractDocumentationProvider
+import com.intellij.openapi.editor.Editor
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import io.mayasoft.renpy.assets.RenPyAssetUtil
-import io.mayasoft.renpy.psi.RenPyCallStatement
-import io.mayasoft.renpy.psi.RenPyDefaultStatement
-import io.mayasoft.renpy.psi.RenPyDefineStatement
-import io.mayasoft.renpy.psi.RenPyHideStatement
-import io.mayasoft.renpy.psi.RenPyImageDeclaration
-import io.mayasoft.renpy.psi.RenPyImageStatement
-import io.mayasoft.renpy.psi.RenPyJumpStatement
-import io.mayasoft.renpy.psi.RenPyLabelDeclaration
-import io.mayasoft.renpy.psi.RenPyLabelStatement
-import io.mayasoft.renpy.psi.RenPyMenuStatement
-import io.mayasoft.renpy.psi.RenPyPlayStatement
-import io.mayasoft.renpy.psi.RenPyQueueStatement
-import io.mayasoft.renpy.psi.RenPySceneStatement
-import io.mayasoft.renpy.psi.RenPyScreenDeclaration
-import io.mayasoft.renpy.psi.RenPyScreenStatement
-import io.mayasoft.renpy.psi.RenPyShowStatement
-import io.mayasoft.renpy.psi.RenPyStopStatement
-import io.mayasoft.renpy.psi.RenPyStoreDeclaration
-import io.mayasoft.renpy.psi.RenPyTransformDeclaration
-import io.mayasoft.renpy.psi.RenPyTransformStatement
-import io.mayasoft.renpy.psi.RenPyTranslateStatement
-import io.mayasoft.renpy.psi.RenPyVoiceStatement
-import io.mayasoft.renpy.psi.RenPyWithStatement
+import io.mayasoft.renpy.psi.*
 
 class RenPyDocumentationProvider : AbstractDocumentationProvider() {
+
+    override fun getCustomDocumentationElement(
+        editor: Editor,
+        file: PsiFile,
+        contextElement: PsiElement?,
+        targetOffset: Int
+    ): PsiElement? {
+        if (contextElement != null) return contextElement
+        return file.findElementAt(targetOffset)
+    }
 
     override fun generateDoc(element: PsiElement?, originalElement: PsiElement?): String? {
         if (element == null && originalElement == null) return null
@@ -84,6 +73,12 @@ class RenPyDocumentationProvider : AbstractDocumentationProvider() {
         val doc = getBuiltInDoc(tokenText)
         if (doc != null) return doc
 
+        val cleanToken = tokenText.substringBefore('=').substringBefore('(').trim().trim('"', '\'')
+        if (cleanToken.isNotEmpty() && cleanToken != tokenText) {
+            val cleanDoc = getBuiltInDoc(cleanToken)
+            if (cleanDoc != null) return cleanDoc
+        }
+
         // Check dotted identifier around caret position
         val containingFile = (originalElement ?: target).containingFile
         val textOffset = (originalElement ?: target).textOffset
@@ -109,6 +104,12 @@ class RenPyDocumentationProvider : AbstractDocumentationProvider() {
         if (parentText != null) {
             val parentDoc = getBuiltInDoc(parentText)
             if (parentDoc != null) return parentDoc
+
+            val cleanParent = parentText.substringBefore('=').substringBefore('(').trim().trim('"', '\'')
+            if (cleanParent.isNotEmpty() && cleanParent != parentText) {
+                val cleanParentDoc = getBuiltInDoc(cleanParent)
+                if (cleanParentDoc != null) return cleanParentDoc
+            }
         }
         when (parent) {
             is RenPySceneStatement, is RenPyShowStatement -> {
@@ -125,8 +126,53 @@ class RenPyDocumentationProvider : AbstractDocumentationProvider() {
     }
 
     private fun getBuiltInDoc(key: String): String? {
+        val catalogEntry = io.mayasoft.renpy.catalog.RenPyBuiltInCatalog.find(key)
+        if (catalogEntry != null) {
+            return buildCatalogDoc(catalogEntry)
+        }
+        val charParam = io.mayasoft.renpy.catalog.RenPyBuiltInCatalog.CHARACTER_PARAMS.firstOrNull { it.name.equals(key, ignoreCase = true) }
+        if (charParam != null) {
+            val typeInfo = if (charParam.type != null) " (Type: <code>${charParam.type}</code>)" else ""
+            return buildDocCard(
+                "Character Parameter",
+                charParam.name,
+                "${charParam.description ?: "Parameter for Character creation."}$typeInfo",
+                "https://www.renpy.org/doc/html/dialogue.html#Character"
+            )
+        }
         val entry = DOCS[key] ?: DOCS[key.lowercase()] ?: return null
         return buildDocCard(entry.category, entry.title, entry.description, entry.link, entry.example)
+    }
+
+    private fun buildCatalogDoc(entry: io.mayasoft.renpy.catalog.BuiltInEntry): String {
+        val linkHtml = if (entry.docUrl != null) "<p><a href='${entry.docUrl}'>Ren'Py Official Documentation &raquo;</a></p>" else ""
+        val exampleHtml = if (entry.example != null) "<p><b>Example:</b></p><pre><code>${entry.example}</code></pre>" else ""
+        val returnHtml = if (entry.returnType != null) "<p><b>Returns:</b> <code>${entry.returnType}</code></p>" else ""
+
+        val paramsHtml = if (entry.parameters.isNotEmpty()) {
+            val rows = entry.parameters.joinToString("") { param ->
+                val typeStr = if (param.type != null) " <i>(${param.type})</i>" else ""
+                val defStr = if (param.defaultValue != null) " [default: <code>${param.defaultValue}</code>]" else ""
+                val descStr = if (param.description != null) " - ${param.description}" else ""
+                "<li><b>${param.name}</b>$typeStr$defStr$descStr</li>"
+            }
+            "<p><b>Parameters:</b></p><ul>$rows</ul>"
+        } else ""
+
+        return """
+            <html>
+            <body>
+            <small style='color: #888;'>Ren'Py ${entry.category}</small>
+            <h3>${entry.name}</h3>
+            <p><code>${entry.signature}</code></p>
+            <p>${entry.description}</p>
+            $paramsHtml
+            $returnHtml
+            $exampleHtml
+            $linkHtml
+            </body>
+            </html>
+        """.trimIndent()
     }
 
     private fun buildDocCard(
@@ -196,17 +242,17 @@ class RenPyDocumentationProvider : AbstractDocumentationProvider() {
         bytes < 1024 * 1024 -> String.format("%.1f KB", bytes / 1024.0)
         else -> String.format("%.2f MB", bytes / (1024.0 * 1024.0))
     }
+}
 
-    private data class DocEntry(
-        val category: String,
-        val title: String,
-        val description: String,
-        val link: String? = null,
-        val example: String? = null
-    )
+private data class DocEntry(
+    val category: String,
+    val title: String,
+    val description: String,
+    val link: String? = null,
+    val example: String? = null
+)
 
-    companion object {
-        private val DOCS = mapOf(
+private val DOCS = mapOf(
             "label" to DocEntry(
                 "Statement",
                 "label &lt;name&gt;:",
@@ -447,5 +493,3 @@ class RenPyDocumentationProvider : AbstractDocumentationProvider() {
                 "ease 0.5 xpos 300"
             )
         )
-    }
-}

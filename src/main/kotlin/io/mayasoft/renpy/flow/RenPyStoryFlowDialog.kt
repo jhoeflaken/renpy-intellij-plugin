@@ -4,6 +4,8 @@ import com.intellij.openapi.fileChooser.FileChooserFactory
 import com.intellij.openapi.fileChooser.FileSaverDescriptor
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
+import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.DialogWrapper
 import com.intellij.openapi.ui.Messages
 import com.intellij.ui.components.JBScrollPane
@@ -11,10 +13,8 @@ import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.FlowLayout
 import java.awt.datatransfer.StringSelection
-import java.io.File
 import javax.swing.Action
 import javax.swing.JButton
-import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JLabel
 import javax.swing.JPanel
@@ -30,7 +30,7 @@ class RenPyStoryFlowDialog(
         font = font.deriveFont(12f)
     }
 
-    private val formatSelector = JComboBox(arrayOf("Mermaid Flowchart (.md / .mmd)", "Graphviz DOT (.dot)", "Text Outline (.txt)"))
+    private val formatSelector = ComboBox(arrayOf("Mermaid Flowchart (.md / .mmd)", "Graphviz DOT (.dot)", "Text Outline (.txt)"))
 
     init {
         title = "Ren'Py Story & Label Flow Graph"
@@ -92,10 +92,10 @@ class RenPyStoryFlowDialog(
 
         val descriptor = FileSaverDescriptor("Export Story Flow Graph", desc, extension)
         val fileSaver = FileChooserFactory.getInstance().createSaveFileDialog(descriptor, project)
-        val target = fileSaver.save(project.baseDir, "story_flow.$extension") ?: return
+        val target = fileSaver.save(project.guessProjectDir(), "story_flow.$extension") ?: return
 
         try {
-            val file = target.getFile() ?: File(target.getVirtualFile(true)?.path ?: return)
+            val file = target.file
             file.writeText(textArea.text)
             Messages.showInfoMessage(project, "Story flow graph successfully exported to:\n${file.absolutePath}", "Export Complete")
         } catch (ex: Exception) {

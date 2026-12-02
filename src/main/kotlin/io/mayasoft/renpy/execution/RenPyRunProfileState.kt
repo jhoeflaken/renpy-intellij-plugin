@@ -7,9 +7,7 @@ import com.intellij.execution.process.KillableColoredProcessHandler
 import com.intellij.execution.process.ProcessHandler
 import com.intellij.execution.process.ProcessTerminatedListener
 import com.intellij.execution.runners.ExecutionEnvironment
-import com.intellij.execution.util.ProgramParametersUtil
 import com.intellij.openapi.util.io.FileUtil
-import com.intellij.openapi.util.text.StringUtil
 import com.intellij.util.execution.ParametersListUtil
 import io.mayasoft.renpy.project.sdk.RenPyProjectSdkSettings
 import io.mayasoft.renpy.project.sdk.RenPySdkUtil

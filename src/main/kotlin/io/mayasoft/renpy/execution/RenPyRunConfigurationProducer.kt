@@ -6,7 +6,6 @@ import com.intellij.execution.configurations.ConfigurationFactory
 import com.intellij.openapi.util.Ref
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
-import io.mayasoft.renpy.language.RenPyFile
 
 class RenPyRunConfigurationProducer : LazyRunConfigurationProducer<RenPyRunConfiguration>() {
 
@@ -21,7 +20,6 @@ class RenPyRunConfigurationProducer : LazyRunConfigurationProducer<RenPyRunConfi
     ): Boolean {
         val location = context.location ?: return false
         val psiElement = location.psiElement
-        val file = psiElement.containingFile
 
         val targetDir = findGameProjectDir(psiElement.containingFile?.virtualFile ?: location.virtualFile)
             ?: return false

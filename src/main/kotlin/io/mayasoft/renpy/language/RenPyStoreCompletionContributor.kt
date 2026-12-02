@@ -58,21 +58,21 @@ class RenPyStoreCompletionContributor : CompletionContributor() {
                 fun collect(stores: FileStores) {
                     for (item in stores.items) {
                         if (seen.add(item.name)) {
-                            var lookup = LookupElementBuilder.create(item.name)
+                            val baseLookup = LookupElementBuilder.create(item.name)
                                 .withIcon(RenPyIcons.FILE)
-                            when (item.kind) {
+                            var lookup = when (item.kind) {
                                 RenPyStoreKind.CHARACTER -> {
-                                    lookup = lookup.withTypeText("Character", true)
+                                    baseLookup.withTypeText("Character", true)
                                         .withBoldness(true)
                                 }
                                 RenPyStoreKind.DEFINE -> {
-                                    lookup = lookup.withTypeText("define", true)
+                                    baseLookup.withTypeText("define", true)
                                 }
                                 RenPyStoreKind.DEFAULT -> {
-                                    lookup = lookup.withTypeText("default", true)
+                                    baseLookup.withTypeText("default", true)
                                 }
                                 RenPyStoreKind.VARIABLE -> {
-                                    lookup = lookup.withTypeText("variable", true)
+                                    baseLookup.withTypeText("variable", true)
                                 }
                             }
                             if (item.valueText != null) {

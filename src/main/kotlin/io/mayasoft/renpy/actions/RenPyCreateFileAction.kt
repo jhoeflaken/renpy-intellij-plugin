@@ -8,6 +8,7 @@ import com.intellij.psi.PsiDirectory
 import com.intellij.psi.PsiFile
 import io.mayasoft.renpy.RenPyIcons
 
+@Suppress("DialogTitleCapitalization")
 class RenPyCreateFileAction : CreateFileFromTemplateAction(
     "Ren'Py File",
     "Creates a new Ren'Py script, screen, module, or story document",

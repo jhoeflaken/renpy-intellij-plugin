@@ -7,7 +7,6 @@ import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
-import io.mayasoft.renpy.language.RenPyElementFactory
 import io.mayasoft.renpy.language.RenPyFile
 import io.mayasoft.renpy.psi.RenPyScreenReference
 

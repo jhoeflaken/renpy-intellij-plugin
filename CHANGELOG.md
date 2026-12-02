@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Added
+- **Built-in API Catalog & Autocompletion:** Added `RenPyBuiltInCatalog` and `RenPyBuiltInCompletionContributor` with signature tooltips and autocompletion for `Character(...)` keyword arguments, `renpy.*` API functions, built-in displayables/transitions, config/gui variables, and dialogue text tags (`{b}`, `{color=...}`, `{size=...}`).
+- **Rich Hover Documentation & Target Resolution:** Expanded `RenPyDocumentationProvider` with custom documentation element resolution (`getCustomDocumentationElement`), cross-language Python support in injected expressions (`python-support.xml`), and rich HTML documentation cards for built-in classes (`Character`, `Dissolve`), `renpy.*` calls, ATL properties, and `Character` parameters (`color`, `image`, `what_prefix`, etc.).
+- **In-Editor Compiler & Runtime Diagnostics Feedback:** Implemented `RenPyRuntimeErrorAnnotator` and `RenPyRuntimeErrorParser` to parse `errors.txt` (syntax/compiler errors) and `traceback.txt` (runtime crash dumps) and display inline error annotations and detailed stacktrace tooltips on the exact script lines in the editor, with automated deduplication so identical errors on the same line are displayed only once.
+- **Granular Project Explorer Filtering:** Expanded `RenPyTreeStructureProvider` and `RenPyProjectSdkSettings` to filter compiled binaries (`*.rpyc`, `*.rpymc`, `*.rpyb`), runtime logs (`log.txt`, `traceback.txt`, `errors.txt`), and save/cache directories (`saves/`, `cache/`, `*.save`, `persistent`) with configurable options in **Settings -> Languages & Frameworks -> Ren'Py**.
+- **Python SDK Type Stubs (.pyi) with Docstrings:** Added bundled `.pyi` type stubs (`RenPyStubGenerator`, `RenPyStubRootsProvider`) with rich docstrings exposing `renpy` and `store` globals, classes, parameter tables, and Sphinx-formatted hover documentation for native PyCharm code completion and type checking.
+- **In-Editor Color Gutter Badges & Color Picker:** Implemented `RenPyColorLineMarkerProvider` and `RenPyColorUtil` for in-editor gutter color preview and interactive color picking for hex color literals (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`), with element validity guards against `PsiInvalidElementAccessException` during color picker focus and close events.
+- **SDK Path Settings UX:** Enhanced `RenPySdkConfigurable` so that when no custom SDK path is configured, the auto-detected SDK path is prefilled directly into the input field while explicitly reporting via the status label that no custom path is set (using auto-detected).
+- **Code Analysis & Inspection Descriptions:** Added standard HTML inspection descriptions for all Ren'Py inspections, modernized deprecated VFS and file chooser API usages (`guessProjectDir`, modern descriptor builders), and eliminated compiler and extension analysis warnings across the codebase.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added

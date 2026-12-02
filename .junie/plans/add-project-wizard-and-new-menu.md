@@ -5,174 +5,135 @@ sessionId: f9670e3a-101a-4dc8-80f2-0ddc177fc0b5
 # Requirements
 
 ### Overview & Goals
-Het doel is om de productiviteit en gebruikerservaring van visual novel-ontwikkelaars maximaal te verhogen door:
-1. Een **New Project Wizard** te bieden waarmee binnen enkele seconden een functioneel en gestructureerd Ren'Py-project kan worden opgezet.
-2. Het contextuele **"New" (sub)menu** in het IDE-projectoverzicht uit te breiden met alle relevante Ren'Py-bestanden (`.rpy`, `.rpym`, `_ren.py`), gespecialiseerde templates (screens, modules, dialoog) en verhaaldocumentatie (`.md` outlines en character sheets).
-3. Snelle **folder scaffolding** te ondersteunen voor standaard Ren'Py-mappen (`game/`, `images/`, `audio/`, `gui/`, `tl/`).
+The goal is to elevate the Ren'Py development experience to match and exceed the capabilities of the leading VS Code Ren'Py extensions by:
+1. **Expanding Ren'Py Built-in API Documentation & Code Completion:** Adding comprehensive hover documentation, signature tooltips, and context-aware code completion for all core Ren'Py functions (`renpy.*`), built-in classes (`Character`, `ImageDissolve`, `Fade`, `LiveComposite`, `Transform`, etc.), keyword parameters (e.g. `Character(name, color=..., image=..., what_prefix=...)`), built-in configurations (`config.*`, `gui.*`, `preferences.*`), and dialogue text tags (`{b}`, `{color=...}`, `{size=...}`).
+2. **Comprehensive Project Explorer Filtering:** Expanding project tree filtering so that all Ren'Py-generated runtime artifacts—compiled bytecode (`*.rpyc`, `*.rpymc`, `*.rpyb`), diagnostic logs (`log.txt`, `traceback.txt`, `errors.txt`), save directories (`saves/`, `game/saves/`), and bytecode caches (`cache/`, `game/cache/`)—can be cleanly hidden by default with customizable settings.
+3. **In-Editor Color Previews & Dialogue Styling:** Providing gutter color badges/pickers for hex color codes in scripts and definitions (`color="#c8ffc8"`, `gui.accent_color = "#4bc"`).
 
 ### Scope
 - **In Scope:**
-  - Registratie en herkenning van Ren'Py extensies: `.rpy`, `.rpym`, `_ren.py`.
-  - `CreateFileFromTemplateAction` implementatie voor Ren'Py bestanden en Markdown documentatie in `NewGroup`.
-  - `DirectoryProjectGenerator` en `ModuleBuilder` voor een interactieve New Project Wizard in JetBrains IDEs (PyCharm en IntelliJ Platform).
-  - Templates voor Standard Visual Novel, Minimal Project, Screens, Modules en Story/Character Markdown bestanden.
-  - Automatische initialisatie van standaard projectmappen (`game/audio`, `game/images`, `game/gui`, `game/tl`) en configuratiebestanden (`options.rpy`, `script.rpy`, `README.md`, `.gitignore`).
-  - Bijwerken van `docs/implementatieplan-volledige-renpy-plugin.md` door de New Project Wizard en contextuele menu-items expliciet op te nemen in de sprintplanning (Sprint 1 en Sprint 2) met directe verwijzing naar `add-project-wizard-and-new-menu.md`.
+  - **Ren'Py Built-in API & Class Catalog:** Comprehensive database of `renpy.*` functions (e.g. `renpy.pause`, `renpy.jump`, `renpy.call`, `renpy.notify`, `renpy.music.*`, `renpy.movie_cutscene`, `renpy.random.*`), built-in displayable/transition classes (`Character`, `DynamicCharacter`, `Fade`, `Dissolve`, `Pixellate`, `MoveTransition`, `LiveComposite`, `ConditionSwitch`, `Transform`), and config variables (`config.*`, `gui.*`, `preferences.*`, `persistent.*`).
+  - **Signature & Parameter Completion (`RenPyBuiltInCompletionContributor`):** Autocompletion for `Character(...)` keyword arguments (`name`, `image`, `color`, `what_prefix`, `who_outlines`, etc.) and built-in Python expressions.
+  - **Enhanced Hover Documentation (`RenPyDocumentationProvider`):** Rich HTML documentation cards with parameter tables, code examples, and direct links to official Ren'Py docs.
+  - **Expanded Project View Filtering (`RenPyTreeStructureProvider`):** Configurable hiding of:
+    - Compiled binaries: `*.rpyc`, `*.rpymc`, `*.rpyb`
+    - Runtime logs & dumps: `log.txt`, `traceback.txt`, `errors.txt`
+    - Save data: `saves/`, `game/saves/`, `*.save`, `persistent`
+    - Cache & temporary data: `cache/`, `game/cache/`
+  - **Settings UI (`RenPySdkConfigurable` & `RenPyProjectSdkSettings`):** Checkboxes and toggles for hiding compiled files, logs, and cache/saves directories.
+  - **Color Picker & Gutter Color Preview (`RenPyColorLineMarkerProvider`):** Gutter color preview and color picker integration for color hex strings.
+  - **Documentation & Sprint Planning:** Integrating these features into `docs/implementatieplan-volledige-renpy-plugin.md`.
+
 - **Out of Scope:**
-  - Externe grafische drag-and-drop visual novel editors.
-  - Binaire assetbewerking (afbeeldingen/audio-editors binnen de IDE).
+  - Emulating a full external Python runtime debugger inside the bytecode interpreter.
+  - Binary image/audio editing within the IDE.
 
 ### User Stories
-- **Als visual novel-ontwikkelaar** wil ik via een "New Project" wizard direct een nieuw Ren'Py-project kunnen aanmaken, zodat ik zonder handmatige boilerplate meteen kan beginnen met schrijven en coderen.
-- **Als schrijver/programmeur** wil ik via het "New..." menu direct nieuwe `.rpy`-scripts, screens, modules (`.rpym`), Python-scripts (`_ren.py`) en story-outlines (`.md`) kunnen aanmaken met een nuttige beginstructuur.
-- **Als ontwikkelaar** wil ik dat standaard Ren'Py mappen (`images`, `audio`, `tl`) automatisch worden klaargezet of met één klik worden gegenereerd, zodat mijn project voldoet aan de officiële Ren'Py-conventies.
+- **As a Ren'Py scriptwriter**, I want full autocompletion and hover documentation for `Character(...)` arguments and `renpy.*` functions so that I don't have to look up syntax or parameter names in the online manual.
+- **As a visual novel developer**, I want Ren'Py runtime logs (`log.txt`, `traceback.txt`), save folders (`saves/`), cache folders (`cache/`), and compiled files (`*.rpyc`) to be hidden by default in the Project Explorer so that my project tree stays clean and focused on source files.
+- **As a developer**, I want to see inline color previews and easily pick colors for character dialogue and UI styles directly in the editor.
 
 ### Functional Requirements
-1. **Bestandstype-ondersteuning:**
-   - `.rpy`: Ren'Py Script File
-   - `.rpym`: Ren'Py Module File
-   - `_ren.py`: Ren'Py Python Script File
-2. **Contextueel New Menu (`RenPyCreateFileAction`):**
-   - Onderdeel van het `NewGroup`-actiemenu in de projectboom.
-   - Sjablonen:
-     - *Ren'Py Script*: standaard scriptbestand met label en basisdialoog.
-     - *Ren'Py Screen*: template met `screen` definitie en UI layout.
-     - *Ren'Py Module*: `.rpym` template voor herbruikbare modules.
-     - *Ren'Py Python File*: `_ren.py` voor pure Python logica binnen Ren'Py.
-     - *Story Outline / Script Notes*: Markdown template voor verhaallijnen en hoofdstukindelingen.
-     - *Character Sheet*: Markdown template voor personage-eigenschappen, sprites en stemacteurs.
-3. **New Project Wizard (`RenPyProjectGenerator`):**
-   - Keuze uit templates:
-     - *Standard VN Project*: inclusief `game/script.rpy`, `game/options.rpy`, `game/screens.rpy`, `game/gui.rpy`, asset-mappen, `README.md` en `.gitignore`.
-     - *Minimal Game*: minimale opzet met enkel `game/script.rpy`, `game/options.rpy` en basismappen.
-   - Projectinstellingen: Speltitel, Auteur, SDK-pad selectie/detectie.
-   - Automatische aanmaak van de standaard mappenstructuur (`game/`, `game/images/`, `game/audio/`, `game/gui/`, `game/tl/`).
-4. **Scaffolding Actie:**
-   - Snelle actie in het contextmenu om ontbrekende standaard asset- en taalmappen aan te maken.
-
-### Non-Functional Requirements
-- **Snelheid:** Aanmaken van bestanden en projecten verloopt direct en synchroon zonder vertraging van de IDE-interface.
-- **Offline beschikbaarheid:** Alle templates zijn gebundeld in de plugin resources en vereisen geen netwerkverbinding.
-- **Platformonafhankelijkheid:** Werkt naadloos op Windows, macOS en Linux.
+1. **Built-in Functions, Classes & Parameter Completion:**
+   - Autocompletion for `Character`, `DynamicCharacter`, `ImageDissolve`, `Fade`, `Dissolve`, `LiveComposite`, `Transform`, etc.
+   - Keyword argument completion inside `Character(...)` (e.g. `name`, `color`, `image`, `what_prefix`, `what_suffix`, `who_prefix`, `who_suffix`, `who_color`, `what_color`, `who_outlines`, `what_outlines`, `window_background`, `ctc`, `callback`).
+   - Autocompletion and signature help for `renpy.*` API functions.
+2. **Rich Hover Documentation:**
+   - Quick Doc (`Ctrl+Q` / hover) for all Ren'Py built-ins, standard classes, ATL properties, and configuration variables.
+3. **Comprehensive Project Explorer Filtering:**
+   - Filter `*.rpyc`, `*.rpymc`, `*.rpyb` (compiled bytecode).
+   - Filter `log.txt`, `traceback.txt`, `errors.txt` (runtime log files).
+   - Filter `saves/`, `game/saves/` (save directories & persistent data).
+   - Filter `cache/`, `game/cache/` (cache directories).
+   - Configurable options in **Settings -> Languages & Frameworks -> Ren'Py**.
+4. **Color Gutter Icons & Previews:**
+   - Render color swatches in the editor gutter for hex color literals (`"#ffffff"`, `"#c8ffc8"`, `"#4bc"`).
+   - Allow color choosing via JetBrains Color Picker dialog.
 
 # Technical Design
 
 ### Current Implementation
-- `plugin.xml` registreert momenteel enkel het `.rpy` extensie-bestandstype (`RenpyFileType`).
-- Er is nog geen implementatie van `DirectoryProjectGenerator`, `ModuleBuilder` of `CreateFileFromTemplateAction`.
-- Het contextmenu bevat nog geen Ren'Py-specifieke opties voor bestands- of projectcreatie.
+- `RenPyDocumentationProvider` has basic entries for major statements and a few `renpy.*` functions (`renpy.pause`, `renpy.jump`, `renpy.call`, `renpy.notify`).
+- `RenPyStoreCompletionContributor` provides autocompletion for user-defined characters and store variables.
+- `RenPyTreeStructureProvider` filters compiled bytecode `*.rpyc`, `*.rpymc`, `*.rpyb`.
+- `RenPyProjectSdkSettings` has `hideCompiledFiles: Boolean`.
 
 ### Key Decisions
-1. **Gebruik van `CreateFileFromTemplateAction` en IntelliJ File Templates:**
-   - We gebruiken het officiële IntelliJ template-mechanisme (`fileTemplates/internal/*.ft`). Dit zorgt ervoor dat templates herbruikbaar zijn, variabelen ondersteunen (zoals `${NAME}`) en gebruikers desgewenst via IDE Settings templates kunnen aanpassen.
-2. **`DirectoryProjectGenerator` & `ModuleBuilder` voor maximale IDE-dekking:**
-   - Implementeer `DirectoryProjectGenerator<RenPyProjectSettings>` (cruciaal voor PyCharm) en registreer een module type / builder voor IntelliJ IDEA.
-3. **Contextuele zichtbaarheid:**
-   - In het contextmenu van de Project View worden Ren'Py-acties prominent getoond wanneer de geselecteerde map zich binnen een Ren'Py-project of `game/`-directory bevindt.
+1. **Comprehensive Built-in Catalog (`RenPyBuiltInCatalog`):**
+   - Create a centralized catalog containing structured definitions (name, category, parameters, default values, documentation, examples, doc URL) for:
+     - Classes: `Character`, `DynamicCharacter`, `ImageDissolve`, `Fade`, `Dissolve`, `Pixellate`, `MoveTransition`, `LiveComposite`, `Transform`, etc.
+     - `renpy.*` API functions (over 80+ common Ren'Py Python API functions).
+     - `config.*`, `gui.*`, `preferences.*`, and `persistent.*` variables.
+2. **Granular Project Explorer Filtering Options:**
+   - Expand `RenPyProjectSdkSettings` to support:
+     - `hideCompiledFiles`: `*.rpyc`, `*.rpymc`, `*.rpyb` (default: true).
+     - `hideRuntimeLogs`: `log.txt`, `traceback.txt`, `errors.txt` (default: true).
+     - `hideCacheAndSaves`: `cache/`, `saves/`, `game/cache/`, `game/saves/` (default: true).
+3. **Color Gutter & Line Marker Provider (`RenPyColorLineMarkerProvider`):**
+   - Use JetBrains `LineMarkerProvider` to detect hex color literals (`#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`) inside strings and assignments, rendering clickable color icons.
 
-### Proposed Changes & Components
-- **File Types:**
-  - Uitbreiden van `RenpyFileType` of toevoegen van `RenpyModuleFileType` voor `.rpym` en configuratie voor `_ren.py`.
-- **Action Group & Creation (Opgenomen in Sprint 1 van implementatieplan):**
-  - `RenPyCreateFileAction` geregistreerd onder `NewGroup` in `plugin.xml`.
-  - Templates in `src/main/resources/fileTemplates/internal/`:
-    - `RenPy Script.rpy.ft`
-    - `RenPy Screen.rpy.ft`
-    - `RenPy Module.rpym.ft`
-    - `RenPy Python Script._ren.py.ft`
-    - `RenPy Story Outline.md.ft`
-    - `RenPy Character Sheet.md.ft`
-- **Project Wizard & Generation (Opgenomen in Sprint 2 van implementatieplan):**
-  - `RenPyProjectGenerator`: verzorgt het aanmaken van de directorystructuur (`game/`, `images/`, `audio/`, `gui/`, `tl/`) en het wegschrijven van de projectbestanden.
-  - `RenPyProjectSettingsPanel`: UI voor invoer van speltitel, auteur en SDK-locatie.
-  - `RenPyProjectTemplate`: enum met templates (*Standard*, *Minimal*).
-- **Roadmap & Sprint Integratie in `docs/implementatieplan-volledige-renpy-plugin.md`:**
-  - **Sprint 1 (Essentiële Editor Ondersteuning & Store Indexering):** Contextuele Ren'Py New-menu items, bestandstypes (`.rpym`, `_ren.py`) en file templates (scripts, screens, modules, story/character markdown) worden hier toegevoegd om directe productiviteit tijdens het bewerken te maximaliseren, met een expliciete verwijzing naar `add-project-wizard-and-new-menu.md`.
-  - **Sprint 2 (SDK Integratie & Uitvoeringsworkflow - MVP-Gereedheid):** De New Project Wizard (`RenPyProjectGenerator` / `RenPyModuleBuilder`), automatische mappen-scaffolding en SDK-koppeling bij projectcreatie worden hier ondergebracht om een complete, direct uitvoerbare end-to-end ontwikkelcyclus op te leveren, met een expliciete verwijzing naar `add-project-wizard-and-new-menu.md`.
-
-### File Structure
-- `src/main/kotlin/io/mayasoft/renpy/actions/RenPyCreateFileAction.kt`
-- `src/main/kotlin/io/mayasoft/renpy/project/wizard/RenPyProjectGenerator.kt`
-- `src/main/kotlin/io/mayasoft/renpy/project/wizard/RenPyProjectSettings.kt`
-- `src/main/kotlin/io/mayasoft/renpy/project/wizard/RenPyProjectSettingsPanel.kt`
-- `src/main/kotlin/io/mayasoft/renpy/project/wizard/RenPyProjectTemplate.kt`
-- `src/main/resources/fileTemplates/internal/` (alle `.ft` templates)
-- `src/main/resources/META-INF/plugin.xml` (registraties van templates, acties en generators)
-- `docs/implementatieplan-volledige-renpy-plugin.md` (bijwerken roadmap)
+### Components & File Structure
+- `src/main/kotlin/io/mayasoft/renpy/catalog/RenPyBuiltInCatalog.kt`: Database of built-in functions, classes, arguments, and configs.
+- `src/main/kotlin/io/mayasoft/renpy/language/RenPyBuiltInCompletionContributor.kt`: Code completion for built-in classes, functions, and named parameters.
+- `src/main/kotlin/io/mayasoft/renpy/doc/RenPyDocumentationProvider.kt`: Expanded documentation lookup backed by `RenPyBuiltInCatalog`.
+- `src/main/kotlin/io/mayasoft/renpy/colors/RenPyColorLineMarkerProvider.kt`: Color swatches and picker in the gutter.
+- `src/main/kotlin/io/mayasoft/renpy/project/view/RenPyTreeStructureProvider.kt`: Updated multi-criteria node filtering.
+- `src/main/kotlin/io/mayasoft/renpy/project/sdk/RenPyProjectSdkSettings.kt`: Settings model with extended filtering flags.
+- `src/main/kotlin/io/mayasoft/renpy/project/sdk/RenPySdkConfigurable.kt`: UI checkboxes for filtering preferences.
 
 ### Architecture Diagram
 ```mermaid
 graph TD
-    A[IDE New Project Dialog] -->|Selects Ren'Py Project| B[RenPyProjectGenerator]
-    B -->|Configures Settings & SDK| C[RenPyProjectSettings]
-    B -->|Applies Template| D[RenPyProjectTemplate]
-    D -->|Generates Structure| E[Game Folder: script.rpy, options.rpy, screens.rpy, gui.rpy]
-    D -->|Generates Asset Folders| F[images/, audio/, gui/, tl/]
-    D -->|Generates Docs| G[README.md, .gitignore]
-    
-    H[Project View Context Menu] -->|New...| I[RenPyCreateFileAction]
-    I -->|Reads Internal Templates| J[fileTemplates/internal/*.ft]
-    J -->|Creates| K[New .rpy / .rpym / _ren.py / .md file]
+    A[RenPyBuiltInCatalog] -->|Supplies API metadata| B[RenPyDocumentationProvider]
+    A -->|Supplies function/class/param signatures| C[RenPyBuiltInCompletionContributor]
+    D[Editor Buffer] -->|Hex Color Regex| E[RenPyColorLineMarkerProvider]
+    E -->|Renders Gutter Icons| F[IDE Color Picker]
+    G[Project Explorer Tree] -->|Queries Settings| H[RenPyTreeStructureProvider]
+    I[RenPyProjectSdkSettings] -->|hideCompiledFiles, hideRuntimeLogs, hideCacheAndSaves| H
+    H -->|Filters Nodes| J[Clean Project Tree]
 ```
-
-### Risks & Mitigations
-- **Risico:** Bestaande bestanden overschrijven bij projectcreatie in een niet-lege map.
-  - *Mitigatie:* Validatie in `RenPyProjectGenerator` die controleert of de doelmap leeg is of expliciete bevestiging vraagt.
-- **Risico:** Verschillen tussen PyCharm en IntelliJ projectcreatie API's.
-  - *Mitigatie:* Gebruik van platform-agnostische interfaces (`DirectoryProjectGenerator` compatibel met PyCharm Community/Professional en IntelliJ Platform).
 
 # Testing
 
 ### Validation Approach
-De verificatie van de wizard en het contextuele menu gebeurt via automatische IDE fixture tests en integratietests.
+Automated fixture tests will verify:
+1. Built-in function and class parameter autocompletion (e.g. `Character(` offers `color=`, `image=`, `what_prefix=`, etc.).
+2. Quick documentation generation for `Character`, `renpy.music.play`, `config.name`, etc.
+3. Project tree filtering for `log.txt`, `traceback.txt`, `errors.txt`, `saves/`, `cache/`, and `*.rpyc` when enabled/disabled.
+4. Color line marker detection for hex color codes.
 
-### Key Scenarios
-1. **Bestandscreatie via sjablonen:**
-   - Aanmaken van een nieuw `script.rpy` via `RenPyCreateFileAction` levert een geldig parseerbaar `.rpy` bestand op met de juiste startlabels.
-   - Aanmaken van `_ren.py` activeert correcte Python injectie / syntax highlighting.
-   - Aanmaken van `.md` story outline genereert de verwachte Markdown template-structuur.
-2. **Projectcreatie via New Project Wizard:**
-   - Genereren van een "Standard Visual Novel" project maakt alle vereiste mappen (`game/images`, `game/audio`, `game/gui`, `game/tl`) en bestanden (`script.rpy`, `options.rpy`, `screens.rpy`, `gui.rpy`, `README.md`, `.gitignore`) aan.
-   - Het gegenereerde project wordt direct zonder parserfouten ingeladen en de labelindex indexeert direct het `start` label.
-3. **Contextuele zichtbaarheid:**
-   - Acties verschijnen op de juiste positie in het `New...` contextmenu binnen een Ren'Py-project.
-
-### Test Changes
-- Toevoegen van `RenPyCreateFileActionTest` om template-instantiatie te valideren.
-- Toevoegen van `RenPyProjectGeneratorTest` om de gegenereerde directorystructuur en bestandsinhoud te testen.
+### Test Files
+- `src/test/kotlin/io/mayasoft/renpy/catalog/RenPyBuiltInCatalogTest.kt`
+- `src/test/kotlin/io/mayasoft/renpy/doc/RenPyDocumentationProviderTest.kt`
+- `src/test/kotlin/io/mayasoft/renpy/project/view/RenPyTreeStructureProviderTest.kt`
+- `src/test/kotlin/io/mayasoft/renpy/colors/RenPyColorLineMarkerProviderTest.kt`
 
 # Delivery Steps
 
-### ✓ Step 1: Implementeer bestandstypes, file templates en contextuele New-acties (Sprint 1)
-Alle bestandstypes, template-acties en sjablonen voor Ren'Py-scripts en markdown-ontwerpen zijn geregistreerd en direct inzetbaar in het IDE-contextmenu.
+### ✓ Step 1: Baseline Architecture, Parser, Project Wizard & Core Features (Sprint 1-7)
+Core grammar, hybrid lexing, SDK run/lint, project wizard, store indexing, asset navigation, and story flow graph implemented.
 
-- Registreer de bestandstypes `.rpym` (Ren'Py Module) en `_ren.py` (Ren'Py Python) naast het bestaande `.rpy` in `plugin.xml` en `RenpyFileType`.
-- Implementeer `RenPyCreateFileAction` (subklasse van `CreateFileFromTemplateAction`) met ondersteuning voor pictogrammen, namen en sjablonen.
-- Maak interne file templates in `src/main/resources/fileTemplates/internal/` voor:
-  - `RenPy Script.rpy.ft` (standaard script met startlabel en basisstructuur)
-  - `RenPy Screen.rpy.ft` (screen-definitie met UI-elementen)
-  - `RenPy Module.rpym.ft` (modulair script)
-  - `RenPy Python Script._ren.py.ft` (pure Python Ren'Py-scripting)
-  - `RenPy Story Outline.md.ft` & `RenPy Character Sheet.md.ft` (ontwerpdocumenten voor verhaallijnen en personages)
-- Koppel de actie aan de `NewGroup` in het IDE-contextmenu met contextgevoeligheid voor Ren'Py-projectmappen.
-- Werk `docs/implementatieplan-volledige-renpy-plugin.md` bij door deze items op te nemen in **Sprint 1: Essentiële Editor Ondersteuning & Store Indexering** met een expliciete verwijzing naar `add-project-wizard-and-new-menu.md`.
+### ✓ Step 2: Implement Built-in API Catalog, Character Parameter Completion & Enhanced Hover Documentation
+Create a centralized Ren'Py API catalog and provide rich signature help, parameter autocompletion, and comprehensive documentation for built-in functions, classes, and configurations.
 
-### ✓ Step 2: Bouw de New Project Wizard en projectgenerator (Sprint 2)
-Ontwikkelaars kunnen via de IDE een compleet nieuw Ren'Py-project initialiseren met de juiste mappenstructuur en sjablonen.
+- Implement `RenPyBuiltInCatalog` with full definitions for `Character`, `renpy.*` API functions, `config.*`, `gui.*`, and standard transitions.
+- Build `RenPyBuiltInCompletionContributor` supporting keyword parameter completion inside `Character(...)` calls and `renpy.*` calls.
+- Extend `RenPyDocumentationProvider` to provide detailed documentation cards with parameters, return types, code samples, and official documentation links.
+- Add fixture tests in `RenPyDocumentationProviderTest` and `RenPyBuiltInCatalogTest`.
 
-- Implementeer `RenPyProjectGenerator` (`DirectoryProjectGenerator<RenPyProjectSettings>`) voor PyCharm / directory-based IDEs en `RenPyModuleBuilder` voor IntelliJ.
-- Voeg project-templates toe (bijv. "Standard Visual Novel" en "Minimal Game") inclusief opties voor speltitel en auteur.
-- Bouw de geautomatiseerde mappen- en bestandscaffolding:
-  - `game/` root met `script.rpy`, `options.rpy`, `screens.rpy` en `gui.rpy`
-  - Asset-mappen `game/images/`, `game/audio/`, `game/gui/` en `game/tl/`
-  - Documentatie- en configuratiebestanden: `README.md` en `.gitignore`
-- Werk `docs/implementatieplan-volledige-renpy-plugin.md` bij door de wizard en scaffolding op te nemen in **Sprint 2: SDK Integratie & Uitvoeringsworkflow (MVP-Gereedheid)** met een expliciete verwijzing naar `add-project-wizard-and-new-menu.md`.
-- Schrijf geautomatiseerde tests om te valideren dat projectgeneratie de complete directorystructuur correct en foutloos aanmaakt.
+### ✓ Step 3: Expand Project View Filtering for Runtime Logs, Dumps, Saves & Cache Folders
+Hide all Ren'Py runtime artifacts from the Project View by default with configurable options in Settings.
 
-### ✓ Step 3: Koppel SDK-configuratie, run configurations en folder scaffolding
-Nieuwe projecten worden direct voorzien van een gekoppelde SDK, werkende Run Configurations en project-specifieke contextacties.
+- Extend `RenPyTreeStructureProvider` to filter runtime logs (`log.txt`, `traceback.txt`, `errors.txt`), save directories (`saves/`, `game/saves/`, `*.save`, `persistent`), and cache directories (`cache/`, `game/cache/`).
+- Update `RenPyProjectSdkSettings` and `RenPySdkConfigurable` with dedicated checkboxes:
+  - Hide compiled Ren'Py files (`*.rpyc`, `*.rpymc`, `*.rpyb`)
+  - Hide runtime log & crash files (`log.txt`, `traceback.txt`, `errors.txt`)
+  - Hide cache and save directories (`cache/`, `saves/`)
+- Extend `RenPyTreeStructureProviderTest` and `RenPyProjectSdkSettingsTest` to validate filtering for all file and folder types.
 
-- Integreer SDK-detectie in de wizard zodat het SDK-pad direct bij projectcreatie kan worden geselecteerd en gevalideerd.
-- Genereer automatisch een standaard "Run Game" en "Lint Project" configuratie bij het aanmaken van een nieuw Ren'Py-project.
-- Voeg snelle context-acties toe in de projectboom om ontbrekende standaard assetmappen (`audio`, `images`, `gui`, `tl`) met één klik toe te voegen.
-- Voeg integratietests toe voor de wizard en contextacties.
+### ✓ Step 4: Add In-Editor Color Gutter Previews & Color Picker Integration
+Provide visual feedback and editing for color codes in scripts.
+
+- Implement `RenPyColorLineMarkerProvider` to detect hex colors (`#rgb`, `#rrggbb`, `#rrggbbaa`) in `.rpy` scripts.
+- Render gutter color badges and integrate with JetBrains color picker dialog to allow in-place color modification.
+- Add fixture tests for color detection and replacement.
