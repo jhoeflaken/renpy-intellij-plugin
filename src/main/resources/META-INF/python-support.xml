@@ -4,5 +4,7 @@
         <lang.documentationProvider language="Python"
                                     implementationClass="io.mayasoft.renpy.doc.RenPyDocumentationProvider"
                                     order="first"/>
+        <completion.contributor language="Python"
+                                implementationClass="io.mayasoft.renpy.language.RenPyBuiltInCompletionContributor"/>
     </extensions>
 </idea-plugin>
