@@ -7,6 +7,7 @@ import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.language.RenPyFile
 import io.mayasoft.renpy.psi.RenPyScreenReference
 
@@ -22,7 +23,7 @@ class RenPyUnresolvedScreenInspection : LocalInspectionTool() {
                         if (screenName.isNotEmpty()) {
                             holder.registerProblem(
                                 element,
-                                "Unresolved screen '$screenName'",
+                                MessageBundle.message("inspection.renpy.unresolved.screen.problem", screenName),
                                 CreateScreenQuickFix(screenName)
                             )
                         }
@@ -35,9 +36,9 @@ class RenPyUnresolvedScreenInspection : LocalInspectionTool() {
 }
 
 class CreateScreenQuickFix(private val screenName: String) : LocalQuickFix {
-    override fun getName(): String = "Create screen '$screenName'"
+    override fun getName(): String = MessageBundle.message("quickfix.renpy.create.screen.name", screenName)
 
-    override fun getFamilyName(): String = "Create screen"
+    override fun getFamilyName(): String = MessageBundle.message("quickfix.renpy.create.screen.family")
 
     override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
         val file = descriptor.psiElement.containingFile as? RenPyFile ?: return

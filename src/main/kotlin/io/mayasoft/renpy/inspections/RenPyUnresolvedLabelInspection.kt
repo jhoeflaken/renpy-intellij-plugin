@@ -7,6 +7,7 @@ import com.intellij.codeInspection.ProblemsHolder
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.language.RenPyElementFactory
 import io.mayasoft.renpy.language.RenPyFile
 import io.mayasoft.renpy.psi.RenPyCallStatement
@@ -28,7 +29,7 @@ class RenPyUnresolvedLabelInspection : LocalInspectionTool() {
                             if (labelName.isNotEmpty()) {
                                 holder.registerProblem(
                                     element,
-                                    "Unresolved label '$labelName'",
+                                    MessageBundle.message("inspection.renpy.unresolved.label.problem", labelName),
                                     CreateLabelQuickFix(labelName)
                                 )
                             }
@@ -42,9 +43,9 @@ class RenPyUnresolvedLabelInspection : LocalInspectionTool() {
 }
 
 class CreateLabelQuickFix(private val labelName: String) : LocalQuickFix {
-    override fun getName(): String = "Create label '$labelName'"
+    override fun getName(): String = MessageBundle.message("quickfix.renpy.create.label.name", labelName)
 
-    override fun getFamilyName(): String = "Create label"
+    override fun getFamilyName(): String = MessageBundle.message("quickfix.renpy.create.label.family")
 
     override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
         val file = descriptor.psiElement.containingFile as? RenPyFile ?: return

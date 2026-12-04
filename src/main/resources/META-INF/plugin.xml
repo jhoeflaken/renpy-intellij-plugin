@@ -82,6 +82,8 @@
                          implementationClass="io.mayasoft.renpy.inspections.RenPyUnreachableLabelInspection"/>
         <codeInsight.lineMarkerProvider language="RenPy"
                                         implementationClass="io.mayasoft.renpy.assets.RenPyAssetLineMarkerProvider"/>
+        <codeInsight.lineMarkerProvider language="RenPy"
+                                        implementationClass="io.mayasoft.renpy.language.RenPyPythonBlockLineMarkerProvider"/>
         <colorProvider implementation="io.mayasoft.renpy.colors.RenPyColorLineMarkerProvider"/>
         <lang.documentationProvider language="RenPy"
                                     implementationClass="io.mayasoft.renpy.doc.RenPyDocumentationProvider"/>
@@ -117,7 +119,7 @@
         <projectConfigurable parentId="language"
                              instance="io.mayasoft.renpy.project.sdk.RenPySdkConfigurable"
                              id="io.mayasoft.renpy.settings.RenPySdkConfigurable"
-                             displayName="Ren'Py"/>
+                             key="renpy.settings.display.name"/>
 
         <configurationType implementation="io.mayasoft.renpy.execution.RenPyRunConfigurationType"/>
         <runConfigurationProducer implementation="io.mayasoft.renpy.execution.RenPyRunConfigurationProducer"/>
@@ -130,38 +132,28 @@
     <actions>
         <action id="RenPy.NewRenPyFile"
                 class="io.mayasoft.renpy.actions.RenPyCreateFileAction"
-                text="Ren'Py File"
-                description="Creates a new Ren'Py script, screen, module, or story document"
                 icon="io.mayasoft.renpy.RenPyIcons.FILE">
             <add-to-group group-id="NewGroup" anchor="before" relative-to-action="NewFile"/>
         </action>
         <action id="RenPy.ScaffoldFolders"
                 class="io.mayasoft.renpy.actions.RenPyScaffoldFoldersAction"
-                text="Scaffold Ren'Py Folders"
-                description="Creates missing standard Ren'Py folders (game, images, audio, gui, tl)"
                 icon="io.mayasoft.renpy.RenPyIcons.PROJECT">
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
         </action>
         <action id="RenPy.ConfigureLauncher"
                 class="io.mayasoft.renpy.actions.RenPyConfigureLauncherAction"
-                text="Configure Ren'Py Launcher Integration (.edit.py)"
-                description="Generate .edit.py to enable seamless opening of scripts and errors from the official Ren'Py Launcher"
                 icon="io.mayasoft.renpy.RenPyIcons.FILE">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
         </action>
         <action id="RenPy.Distribute"
                 class="io.mayasoft.renpy.actions.RenPyDistributeAction"
-                text="Build Ren'Py Distribution..."
-                description="Build standalone distribution packages (PC, Mac, Linux) for the current Ren'Py project"
                 icon="io.mayasoft.renpy.RenPyIcons.FILE">
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
             <add-to-group group-id="BuildMenu" anchor="last"/>
         </action>
         <action id="RenPy.StoryFlow"
                 class="io.mayasoft.renpy.actions.RenPyStoryFlowAction"
-                text="Visualize Story Flow (Graph &amp; Outline)..."
-                description="Generate and visualize the narrative flow graph of labels, jumps, calls, and menus"
                 icon="io.mayasoft.renpy.RenPyIcons.FILE">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
@@ -169,11 +161,15 @@
         </action>
         <action id="RenPy.ChangeGuiColor"
                 class="io.mayasoft.renpy.actions.RenPyChangeGuiColorAction"
-                text="Change Ren'Py GUI Colors..."
-                description="Update the GUI color scheme and theme assets for the current Ren'Py project"
                 icon="io.mayasoft.renpy.RenPyIcons.FILE">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+        <action id="RenPy.WarpToLabel"
+                class="io.mayasoft.renpy.actions.RenPyWarpToLabelAction"
+                icon="io.mayasoft.renpy.RenPyIcons.FILE">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <add-to-group group-id="RunMenu" anchor="last"/>
         </action>
     </actions>
 </idea-plugin>

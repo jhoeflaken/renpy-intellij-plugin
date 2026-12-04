@@ -108,6 +108,23 @@ class RenPyBuiltInCompletionContributor : CompletionContributor() {
                             result.addElement(lookup)
                         }
                     }
+
+                    // 6. Screen Language UI Elements and Screen Actions
+                    for (entry in RenPyBuiltInCatalog.ENTRIES.values) {
+                        if (entry.category == "Screen Element") {
+                            val lookup = LookupElementBuilder.create(entry.name)
+                                .withIcon(AllIcons.Nodes.Tag)
+                                .withTypeText(entry.category, true)
+                                .withTailText(" - ${entry.description}", true)
+                            result.addElement(lookup)
+                        } else if (entry.category == "Screen Action") {
+                            val lookup = LookupElementBuilder.create(entry.name)
+                                .withIcon(AllIcons.Nodes.Function)
+                                .withTypeText(entry.category, true)
+                                .withTailText(" ${entry.signature.substringAfter(entry.name, "()")}", true)
+                            result.addElement(lookup)
+                        }
+                    }
                 }
             }
         )

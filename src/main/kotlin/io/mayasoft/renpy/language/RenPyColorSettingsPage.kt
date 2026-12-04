@@ -26,5 +26,5 @@ class RenPyColorSettingsPage : ColorSettingsPage {
         AttributesDescriptor(MessageBundle.message("color.colon"), RenPySyntaxHighlighter.COLON),
     )
     override fun getColorDescriptors(): Array<ColorDescriptor> = ColorDescriptor.EMPTY_ARRAY
-    override fun getDisplayName(): String = "Ren'Py"
+    override fun getDisplayName(): String = MessageBundle.message("renpy.settings.display.name")
 }

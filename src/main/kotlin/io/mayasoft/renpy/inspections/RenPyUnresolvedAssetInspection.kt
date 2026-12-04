@@ -6,6 +6,7 @@ import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiElementVisitor
 import io.mayasoft.renpy.assets.RenPyAssetUtil
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.psi.RenPyImageStatement
 import io.mayasoft.renpy.psi.RenPyPlayStatement
 import io.mayasoft.renpy.psi.RenPyQueueStatement
@@ -28,7 +29,11 @@ class RenPyUnresolvedAssetInspection : LocalInspectionTool() {
                                 val resolved = RenPyAssetUtil.resolveAudio(element.project, path)
                                 if (resolved == null) {
                                     val range = TextRange(match.range.first, match.range.last + 1)
-                                    holder.registerProblem(element, range, "Unresolved Ren'Py audio asset '$path'")
+                                    holder.registerProblem(
+                                        element,
+                                        range,
+                                        MessageBundle.message("inspection.renpy.unresolved.asset.problem", "audio", path)
+                                    )
                                 }
                             }
                         }
@@ -42,7 +47,11 @@ class RenPyUnresolvedAssetInspection : LocalInspectionTool() {
                                 val resolved = RenPyAssetUtil.resolveImage(element.project, path)
                                 if (resolved == null) {
                                     val range = TextRange(match.range.first, match.range.last + 1)
-                                    holder.registerProblem(element, range, "Unresolved Ren'Py image asset '$path'")
+                                    holder.registerProblem(
+                                        element,
+                                        range,
+                                        MessageBundle.message("inspection.renpy.unresolved.asset.problem", "image", path)
+                                    )
                                 }
                             }
                         }

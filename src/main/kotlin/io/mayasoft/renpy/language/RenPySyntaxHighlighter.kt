@@ -32,7 +32,7 @@ class RenPySyntaxHighlighter : SyntaxHighlighterBase() {
     companion object {
         @JvmField val KEYWORD = TextAttributesKey.createTextAttributesKey("RENPY_KEYWORD", DefaultLanguageHighlighterColors.KEYWORD)
         @JvmField val STRING = TextAttributesKey.createTextAttributesKey("RENPY_STRING", DefaultLanguageHighlighterColors.STRING)
-        @JvmField val COMMENT = TextAttributesKey.createTextAttributesKey("RENPY_COMMENT", DefaultLanguageHighlighterColors.LINE_COMMENT)
+        @JvmField val COMMENT = TextAttributesKey.createTextAttributesKey("RENPY_COMMENT", DefaultLanguageHighlighterColors.DOC_COMMENT)
         @JvmField val COLON = TextAttributesKey.createTextAttributesKey("RENPY_COLON", DefaultLanguageHighlighterColors.SEMICOLON)
     }
 }

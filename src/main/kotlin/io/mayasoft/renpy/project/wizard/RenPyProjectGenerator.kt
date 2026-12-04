@@ -10,13 +10,14 @@ import com.intellij.platform.DirectoryProjectGenerator
 import com.intellij.platform.ProjectGeneratorPeer
 import io.mayasoft.renpy.RenPyIcons
 import io.mayasoft.renpy.execution.RenPyRunConfiguration
-import io.mayasoft.renpy.execution.RenPyRunConfigurationType
+import io.mayasoft.renpy.execution.findRenPyRunConfigurationType
 import io.mayasoft.renpy.project.sdk.RenPyProjectSdkSettings
 import io.mayasoft.renpy.project.sdk.RenPySdkUtil
 import io.mayasoft.renpy.project.theme.RenPyColorThemeUtil
 import java.awt.Color
 import javax.swing.Icon
 
+@Suppress("DialogTitleCapitalization")
 class RenPyProjectGenerator : DirectoryProjectGenerator<RenPyProjectSettings> {
 
     override fun getName(): String = "Ren'Py Visual Novel"
@@ -28,92 +29,94 @@ class RenPyProjectGenerator : DirectoryProjectGenerator<RenPyProjectSettings> {
     override fun validate(baseDirPath: String): ValidationResult = ValidationResult.OK
 
     override fun generateProject(project: Project, baseDir: VirtualFile, settings: RenPyProjectSettings, module: Module) {
-        generateProjectStructure(baseDir, settings)
-        configureProjectSdkAndRunConfigs(project, baseDir, settings)
+        RenPyProjectScaffolder.generateProjectStructure(baseDir, settings)
+        RenPyProjectScaffolder.configureProjectSdkAndRunConfigs(project, baseDir, settings)
     }
+}
 
-    companion object {
+@Suppress("UseJBColor")
+object RenPyProjectScaffolder {
 
-        private val GUI_RESOURCE_FILES = listOf(
-            "bar/bottom.png", "bar/left.png", "bar/right.png", "bar/top.png",
-            "bubble.png", "frame.png", "game_menu.png", "main_menu.png",
-            "namebox.png", "notify.png", "nvl.png", "textbox.png",
-            "thoughtbubble.png", "window_icon.png",
-            "button/check_foreground.png", "button/check_selected_foreground.png",
-            "button/choice_hover_background.png", "button/choice_idle_background.png",
-            "button/hover_background.png", "button/idle_background.png",
-            "button/quick_hover_background.png", "button/quick_idle_background.png",
-            "button/radio_foreground.png", "button/radio_selected_foreground.png",
-            "button/slot_hover_background.png", "button/slot_idle_background.png",
-            "overlay/confirm.png", "overlay/game_menu.png", "overlay/main_menu.png",
-            "scrollbar/horizontal_hover_bar.png", "scrollbar/horizontal_hover_thumb.png",
-            "scrollbar/horizontal_idle_bar.png", "scrollbar/horizontal_idle_thumb.png",
-            "scrollbar/vertical_hover_bar.png", "scrollbar/vertical_hover_thumb.png",
-            "scrollbar/vertical_idle_bar.png", "scrollbar/vertical_idle_thumb.png",
-            "slider/horizontal_hover_bar.png", "slider/horizontal_hover_thumb.png",
-            "slider/horizontal_idle_bar.png", "slider/horizontal_idle_thumb.png",
-            "slider/vertical_hover_bar.png", "slider/vertical_hover_thumb.png",
-            "slider/vertical_idle_bar.png", "slider/vertical_idle_thumb.png",
-            "phone/bar/bottom.png", "phone/bar/left.png", "phone/bar/right.png", "phone/bar/top.png",
-            "phone/button/check_foreground.png", "phone/button/check_selected_foreground.png",
-            "phone/button/choice_hover_background.png", "phone/button/choice_idle_background.png",
-            "phone/button/hover_background.png", "phone/button/idle_background.png",
-            "phone/button/radio_foreground.png", "phone/button/radio_selected_foreground.png",
-            "phone/button/slot_hover_background.png", "phone/button/slot_idle_background.png",
-            "phone/nvl.png", "phone/textbox.png",
-            "phone/overlay/game_menu.png", "phone/overlay/main_menu.png",
-            "phone/scrollbar/horizontal_hover_bar.png", "phone/scrollbar/horizontal_hover_thumb.png",
-            "phone/scrollbar/horizontal_idle_bar.png", "phone/scrollbar/horizontal_idle_thumb.png",
-            "phone/scrollbar/vertical_hover_bar.png", "phone/scrollbar/vertical_hover_thumb.png",
-            "phone/scrollbar/vertical_idle_bar.png", "phone/scrollbar/vertical_idle_thumb.png",
-            "phone/slider/horizontal_hover_bar.png", "phone/slider/horizontal_hover_thumb.png",
-            "phone/slider/horizontal_idle_bar.png", "phone/slider/horizontal_idle_thumb.png",
-            "phone/slider/vertical_hover_bar.png", "phone/slider/vertical_hover_thumb.png",
-            "phone/slider/vertical_idle_bar.png", "phone/slider/vertical_idle_thumb.png"
-        )
+    private val GUI_RESOURCE_FILES = listOf(
+        "bar/bottom.png", "bar/left.png", "bar/right.png", "bar/top.png",
+        "bubble.png", "frame.png", "game_menu.png", "main_menu.png",
+        "namebox.png", "notify.png", "nvl.png", "textbox.png",
+        "thoughtbubble.png", "window_icon.png",
+        "button/check_foreground.png", "button/check_selected_foreground.png",
+        "button/choice_hover_background.png", "button/choice_idle_background.png",
+        "button/hover_background.png", "button/idle_background.png",
+        "button/quick_hover_background.png", "button/quick_idle_background.png",
+        "button/radio_foreground.png", "button/radio_selected_foreground.png",
+        "button/slot_hover_background.png", "button/slot_idle_background.png",
+        "overlay/confirm.png", "overlay/game_menu.png", "overlay/main_menu.png",
+        "scrollbar/horizontal_hover_bar.png", "scrollbar/horizontal_hover_thumb.png",
+        "scrollbar/horizontal_idle_bar.png", "scrollbar/horizontal_idle_thumb.png",
+        "scrollbar/vertical_hover_bar.png", "scrollbar/vertical_hover_thumb.png",
+        "scrollbar/vertical_idle_bar.png", "scrollbar/vertical_idle_thumb.png",
+        "slider/horizontal_hover_bar.png", "slider/horizontal_hover_thumb.png",
+        "slider/horizontal_idle_bar.png", "slider/horizontal_idle_thumb.png",
+        "slider/vertical_hover_bar.png", "slider/vertical_hover_thumb.png",
+        "slider/vertical_idle_bar.png", "slider/vertical_idle_thumb.png",
+        "phone/bar/bottom.png", "phone/bar/left.png", "phone/bar/right.png", "phone/bar/top.png",
+        "phone/button/check_foreground.png", "phone/button/check_selected_foreground.png",
+        "phone/button/choice_hover_background.png", "phone/button/choice_idle_background.png",
+        "phone/button/hover_background.png", "phone/button/idle_background.png",
+        "phone/button/radio_foreground.png", "phone/button/radio_selected_foreground.png",
+        "phone/button/slot_hover_background.png", "phone/button/slot_idle_background.png",
+        "phone/nvl.png", "phone/textbox.png",
+        "phone/overlay/game_menu.png", "phone/overlay/main_menu.png",
+        "phone/scrollbar/horizontal_hover_bar.png", "phone/scrollbar/horizontal_hover_thumb.png",
+        "phone/scrollbar/horizontal_idle_bar.png", "phone/scrollbar/horizontal_idle_thumb.png",
+        "phone/scrollbar/vertical_hover_bar.png", "phone/scrollbar/vertical_hover_thumb.png",
+        "phone/scrollbar/vertical_idle_bar.png", "phone/scrollbar/vertical_idle_thumb.png",
+        "phone/slider/horizontal_hover_bar.png", "phone/slider/horizontal_hover_thumb.png",
+        "phone/slider/horizontal_idle_bar.png", "phone/slider/horizontal_idle_thumb.png",
+        "phone/slider/vertical_hover_bar.png", "phone/slider/vertical_hover_thumb.png",
+        "phone/slider/vertical_idle_bar.png", "phone/slider/vertical_idle_thumb.png"
+    )
 
-        private val TINT_TARGETS = setOf(
-            "bar/left.png", "bar/top.png",
-            "button/hover_background.png", "button/choice_hover_background.png", "button/slot_hover_background.png",
-            "slider/horizontal_hover_bar.png", "slider/vertical_hover_bar.png", "slider/horizontal_hover_thumb.png", "slider/vertical_hover_thumb.png",
-            "scrollbar/horizontal_hover_bar.png", "scrollbar/vertical_hover_bar.png", "scrollbar/horizontal_hover_thumb.png", "scrollbar/vertical_hover_thumb.png",
-            "overlay/main_menu.png", "overlay/game_menu.png", "overlay/confirm.png",
-            "phone/bar/left.png", "phone/bar/top.png",
-            "phone/button/hover_background.png", "phone/button/choice_hover_background.png", "phone/button/slot_hover_background.png",
-            "phone/slider/horizontal_hover_bar.png", "phone/slider/vertical_hover_bar.png", "phone/slider/horizontal_hover_thumb.png", "phone/slider/vertical_hover_thumb.png",
-            "phone/scrollbar/horizontal_hover_bar.png", "phone/scrollbar/vertical_hover_bar.png", "phone/scrollbar/horizontal_hover_thumb.png", "phone/scrollbar/vertical_hover_thumb.png",
-            "phone/overlay/main_menu.png", "phone/overlay/game_menu.png"
-        )
+    private val TINT_TARGETS = setOf(
+        "bar/left.png", "bar/top.png",
+        "button/hover_background.png", "button/choice_hover_background.png", "button/slot_hover_background.png",
+        "slider/horizontal_hover_bar.png", "slider/vertical_hover_bar.png", "slider/horizontal_hover_thumb.png", "slider/vertical_hover_thumb.png",
+        "scrollbar/horizontal_hover_bar.png", "scrollbar/vertical_hover_bar.png", "scrollbar/horizontal_hover_thumb.png", "scrollbar/vertical_hover_thumb.png",
+        "overlay/main_menu.png", "overlay/game_menu.png", "overlay/confirm.png",
+        "phone/bar/left.png", "phone/bar/top.png",
+        "phone/button/hover_background.png", "phone/button/choice_hover_background.png", "phone/button/slot_hover_background.png",
+        "phone/slider/horizontal_hover_bar.png", "phone/slider/vertical_hover_bar.png", "phone/slider/horizontal_hover_thumb.png", "phone/slider/vertical_hover_thumb.png",
+        "phone/scrollbar/horizontal_hover_bar.png", "phone/scrollbar/vertical_hover_bar.png", "phone/scrollbar/horizontal_hover_thumb.png", "phone/scrollbar/vertical_hover_thumb.png",
+        "phone/overlay/main_menu.png", "phone/overlay/game_menu.png"
+    )
 
-        fun configureProjectSdkAndRunConfigs(project: Project, baseDir: VirtualFile, settings: RenPyProjectSettings) {
-            if (settings.sdkPath.isNotBlank() && RenPySdkUtil.isValidRenPySdk(settings.sdkPath)) {
-                RenPyProjectSdkSettings.getInstance(project).sdkPath = settings.sdkPath
-            }
-
-            val runManager = RunManager.getInstance(project)
-            val type = RenPyRunConfigurationType.getInstance()
-
-            val runSettings = runManager.createConfiguration("Run Game", type.runGameFactory)
-            val runConfig = runSettings.configuration as RenPyRunConfiguration
-            runConfig.gameDirectory = baseDir.path
-            runConfig.command = "run"
-            if (settings.sdkPath.isNotBlank()) {
-                runConfig.sdkPath = settings.sdkPath
-            }
-            runManager.addConfiguration(runSettings)
-            runManager.selectedConfiguration = runSettings
-
-            val lintSettings = runManager.createConfiguration("Lint Project", type.lintProjectFactory)
-            val lintConfig = lintSettings.configuration as RenPyRunConfiguration
-            lintConfig.gameDirectory = baseDir.path
-            lintConfig.command = "lint"
-            if (settings.sdkPath.isNotBlank()) {
-                lintConfig.sdkPath = settings.sdkPath
-            }
-            runManager.addConfiguration(lintSettings)
+    fun configureProjectSdkAndRunConfigs(project: Project, baseDir: VirtualFile, settings: RenPyProjectSettings) {
+        if (settings.sdkPath.isNotBlank() && RenPySdkUtil.isValidRenPySdk(settings.sdkPath)) {
+            RenPyProjectSdkSettings.getInstance(project).sdkPath = settings.sdkPath
         }
 
-        fun generateProjectStructure(baseDir: VirtualFile, settings: RenPyProjectSettings) {
+        val runManager = RunManager.getInstance(project)
+        val type = findRenPyRunConfigurationType()
+
+        val runSettings = runManager.createConfiguration("Run Game", type.runGameFactory)
+        val runConfig = runSettings.configuration as RenPyRunConfiguration
+        runConfig.gameDirectory = baseDir.path
+        runConfig.command = "run"
+        if (settings.sdkPath.isNotBlank()) {
+            runConfig.sdkPath = settings.sdkPath
+        }
+        runManager.addConfiguration(runSettings)
+        runManager.selectedConfiguration = runSettings
+
+        val lintSettings = runManager.createConfiguration("Lint Project", type.lintProjectFactory)
+        val lintConfig = lintSettings.configuration as RenPyRunConfiguration
+        lintConfig.gameDirectory = baseDir.path
+        lintConfig.command = "lint"
+        if (settings.sdkPath.isNotBlank()) {
+            lintConfig.sdkPath = settings.sdkPath
+        }
+        runManager.addConfiguration(lintSettings)
+    }
+
+    fun generateProjectStructure(baseDir: VirtualFile, settings: RenPyProjectSettings) {
             com.intellij.openapi.application.WriteAction.run<Throwable> {
                 val gameDir = VfsUtil.createDirectoryIfMissing(baseDir, "game") ?: return@run
 
@@ -208,7 +211,7 @@ screen say(who, what):
                     val computed = RenPyColorThemeUtil.computeColors(settings.accentHex, settings.isLight)
                     val rawGuiTemplate = loadResourceTemplate("gui.rpy.template")
                     val guiContent = if (rawGuiTemplate != null) {
-                        var templated = rawGuiTemplate
+                        val templated = rawGuiTemplate
                             .replace(Regex("""gui\.init\(\s*\d+\s*,\s*\d+\s*\)"""), "gui.init(${settings.resolutionWidth}, ${settings.resolutionHeight})")
                         RenPyColorThemeUtil.updateGuiRpyColors(templated, computed)
                     } else {
@@ -300,10 +303,9 @@ traceback.txt
             }
         }
 
-        private fun loadResourceTemplate(name: String): String? {
-            val stream = RenPyProjectGenerator::class.java.classLoader.getResourceAsStream("templates/project/standard/$name")
-                ?: return null
-            return stream.use { it.bufferedReader(Charsets.UTF_8).readText() }
-        }
+    private fun loadResourceTemplate(name: String): String? {
+        val stream = RenPyProjectGenerator::class.java.classLoader.getResourceAsStream("templates/project/standard/$name")
+            ?: return null
+        return stream.use { it.bufferedReader(Charsets.UTF_8).readText() }
     }
 }

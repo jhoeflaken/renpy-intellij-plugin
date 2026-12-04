@@ -11,7 +11,7 @@ import java.io.File
 class RenPyRunConfigurationTest : BasePlatformTestCase() {
 
     fun testConfigurationTypeAndFactories() {
-        val type = RenPyRunConfigurationType.getInstance()
+        val type = findRenPyRunConfigurationType()
         assertEquals("Ren'Py", type.displayName)
         assertEquals(3, type.configurationFactories.size)
 
@@ -29,7 +29,7 @@ class RenPyRunConfigurationTest : BasePlatformTestCase() {
     }
 
     fun testOptionsPersistence() {
-        val type = RenPyRunConfigurationType.getInstance()
+        val type = findRenPyRunConfigurationType()
         val config = RenPyRunConfiguration(project, type.runGameFactory, "My Game Run")
         config.gameDirectory = "/path/to/game"
         config.command = "lint"
@@ -43,7 +43,7 @@ class RenPyRunConfigurationTest : BasePlatformTestCase() {
     }
 
     fun testCheckConfigurationValidation() {
-        val type = RenPyRunConfigurationType.getInstance()
+        val type = findRenPyRunConfigurationType()
         val config = RenPyRunConfiguration(project, type.runGameFactory, "Test Run")
         config.gameDirectory = project.basePath
 
@@ -60,7 +60,7 @@ class RenPyRunConfigurationTest : BasePlatformTestCase() {
         val tempSdkDir = com.intellij.openapi.util.io.FileUtil.createTempDirectory("fake_renpy_sdk", null)
         val fakeExe = File(tempSdkDir, "renpy.exe").apply { createNewFile() }
 
-        val type = RenPyRunConfigurationType.getInstance()
+        val type = findRenPyRunConfigurationType()
         val config = RenPyRunConfiguration(project, type.runGameFactory, "Test Run")
         config.gameDirectory = project.basePath
         config.sdkPath = tempSdkDir.absolutePath

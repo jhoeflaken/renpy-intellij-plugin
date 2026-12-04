@@ -10,7 +10,7 @@ import com.intellij.psi.PsiElement
 class RenPyRunConfigurationProducer : LazyRunConfigurationProducer<RenPyRunConfiguration>() {
 
     override fun getConfigurationFactory(): ConfigurationFactory {
-        return RenPyRunConfigurationType.getInstance().runGameFactory
+        return findRenPyRunConfigurationType().runGameFactory
     }
 
     override fun setupConfigurationFromContext(

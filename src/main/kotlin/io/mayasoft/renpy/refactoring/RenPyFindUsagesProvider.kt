@@ -6,6 +6,7 @@ import com.intellij.lang.findUsages.FindUsagesProvider
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiNamedElement
 import com.intellij.psi.tree.TokenSet
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.lexer.RenPyParserLexer
 import io.mayasoft.renpy.lexer.RenPyTypes
 import io.mayasoft.renpy.psi.*
@@ -34,10 +35,10 @@ class RenPyFindUsagesProvider : FindUsagesProvider {
 
     override fun getType(element: PsiElement): String {
         return when (element) {
-            is RenPyLabelDeclaration, is RenPyLabelStatement -> "label"
-            is RenPyStoreDeclaration -> "store variable"
-            is RenPyScreenDeclaration, is RenPyScreenStatement -> "screen"
-            is RenPyTransformDeclaration, is RenPyTransformStatement -> "transform"
+            is RenPyLabelDeclaration, is RenPyLabelStatement -> MessageBundle.message("findusages.renpy.type.label")
+            is RenPyStoreDeclaration -> MessageBundle.message("findusages.renpy.type.store")
+            is RenPyScreenDeclaration, is RenPyScreenStatement -> MessageBundle.message("findusages.renpy.type.screen")
+            is RenPyTransformDeclaration, is RenPyTransformStatement -> MessageBundle.message("findusages.renpy.type.transform")
             else -> ""
         }
     }

@@ -13,7 +13,7 @@ class RenPyScaffoldFoldersActionTest : BasePlatformTestCase() {
 
     fun testScaffoldFoldersFromProjectRoot() {
         val rootDir = myFixture.tempDirFixture.findOrCreateDir("unstructured_project")
-        val created = RenPyScaffoldFoldersAction.scaffoldFolders(rootDir)
+        val created = scaffoldRenPyFolders(rootDir)
 
         assertTrue(created.isNotEmpty())
         val gameDir = rootDir.findChild("game")
@@ -27,7 +27,7 @@ class RenPyScaffoldFoldersActionTest : BasePlatformTestCase() {
     fun testScaffoldFoldersInsideGameDirectory() {
         val gameDir = myFixture.tempDirFixture.findOrCreateDir("existing_project/game")
 
-        val created = RenPyScaffoldFoldersAction.scaffoldFolders(gameDir)
+        val created = scaffoldRenPyFolders(gameDir)
         assertTrue(created.isNotEmpty())
         assertNotNull("images must be created", gameDir.findChild("images"))
         assertNotNull("audio must be created", gameDir.findChild("audio"))

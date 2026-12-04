@@ -4,7 +4,6 @@ import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.File
 import javax.imageio.ImageIO
 
 /**
@@ -21,6 +20,7 @@ data class RenPyColorScheme(
 /**
  * Utility for Ren'Py color calculations, presets, and GUI theme generation.
  */
+@Suppress("UseJBColor", "UndesirableClassUsage")
 object RenPyColorThemeUtil {
 
     val PRESETS = listOf(
@@ -205,7 +205,7 @@ object RenPyColorThemeUtil {
                 matchResult.groupValues[1] + value
             }
         } else {
-            text + "\ndefine $variableName = $value\n"
+            "$text\ndefine $variableName = $value\n"
         }
     }
 }

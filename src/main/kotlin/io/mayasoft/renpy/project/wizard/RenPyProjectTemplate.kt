@@ -1,14 +1,22 @@
 package io.mayasoft.renpy.project.wizard
 
-enum class RenPyProjectTemplate(val displayName: String, val description: String) {
+import io.mayasoft.renpy.i18n.MessageBundle
+
+enum class RenPyProjectTemplate(val displayNameKey: String, val descriptionKey: String) {
     STANDARD_VN(
-        "Standard Visual Novel",
-        "Complete Ren'Py project structure with script, options, screens, GUI definitions, and asset folders."
+        "template.renpy.standard.name",
+        "template.renpy.standard.description"
     ),
     MINIMAL_GAME(
-        "Minimal Game",
-        "Lightweight starting setup with core script, options, and basic image/audio folders."
+        "template.renpy.minimal.name",
+        "template.renpy.minimal.description"
     );
+
+    val displayName: String
+        get() = MessageBundle.message(displayNameKey)
+
+    val description: String
+        get() = MessageBundle.message(descriptionKey)
 
     override fun toString(): String = displayName
 }

@@ -233,4 +233,72 @@ class RenPyParserTest : BasePlatformTestCase() {
         assertEquals(1, lexer.tokenStart)
         assertSame(RenPyPsiTypes.LABEL, lexer.tokenType)
     }
+
+    fun testStyleStatementAndProperties() {
+        val source = """
+            style default:
+                properties gui.text_properties()
+            style my_button is default:
+                color "#ffffff"
+                xalign 0.5
+        """.trimIndent()
+        val file = myFixture.configureByText("screens.rpy", source)
+        assertEmpty(PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java))
+    }
+
+    fun testScreenWithStyleProperties() {
+        val source = """
+            screen say(who, what):
+                window:
+                    id "window"
+                    if who is not None:
+                        window:
+                            id "namebox"
+                            style "namebox"
+                            text who id "who"
+                    text what id "what"
+        """.trimIndent()
+        val file = myFixture.configureByText("screens.rpy", source)
+        val errors = PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java)
+        if (errors.isNotEmpty()) {
+            println("Errors: " + errors.map { "${it.errorDescription} at '${it.text}' (offset ${it.textOffset})" })
+            println("PSI:\n" + DebugUtil.psiToString(file, true))
+        }
+        assertEmpty(errors)
+    }
+
+    fun testScreenWithLabelDisplayables() {
+        val source = """
+            screen game_menu(title, scroll=None):
+                vbox:
+                    label title
+                    label "[config.name!t]"
+                    label _("Enter")
+                    label _("Left Click")
+                    label "Static Title"
+        """.trimIndent()
+        val file = myFixture.configureByText("screens.rpy", source)
+        val errors = PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java)
+        if (errors.isNotEmpty()) {
+            println("Errors: " + errors.map { "${it.errorDescription} at '${it.text}' (offset ${it.textOffset})" })
+            println("PSI:\n" + DebugUtil.psiToString(file, true))
+        }
+        assertEmpty(errors)
+    }
+
+    fun testCompleteScreensFileParsesWithoutErrors() {
+        val screensFile = java.io.File("demo/game/screens.rpy")
+        if (screensFile.exists()) {
+            val source = screensFile.readText()
+            val file = myFixture.configureByText("screens.rpy", source)
+            val errors = PsiTreeUtil.findChildrenOfType(file, PsiErrorElement::class.java)
+            if (errors.isNotEmpty()) {
+                println("Found ${errors.size} errors in demo/game/screens.rpy:")
+                errors.take(10).forEach {
+                    println("  - ${it.errorDescription} at '${it.text}' (line ${myFixture.editor.document.getLineNumber(it.textOffset) + 1})")
+                }
+            }
+            assertEmpty(errors)
+        }
+    }
 }

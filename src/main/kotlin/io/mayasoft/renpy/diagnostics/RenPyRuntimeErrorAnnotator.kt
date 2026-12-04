@@ -7,6 +7,7 @@ import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.util.TextRange
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.language.RenPyFile
 
 /**
@@ -76,7 +77,7 @@ class RenPyRuntimeErrorAnnotator : Annotator {
 
                 if (lineStart <= lineEnd) {
                     val textRange = TextRange(lineStart, lineEnd)
-                    val prefix = if (diag.isCrash) "Ren'Py Runtime Crash" else "Ren'Py Syntax Error"
+                    val prefix = if (diag.isCrash) MessageBundle.message("annotator.renpy.runtime.crash") else MessageBundle.message("annotator.renpy.syntax.error")
                     val tooltip = buildString {
                         append("<html><body>")
                         append("<b>$prefix (line ${diag.lineNumber}):</b><br>")

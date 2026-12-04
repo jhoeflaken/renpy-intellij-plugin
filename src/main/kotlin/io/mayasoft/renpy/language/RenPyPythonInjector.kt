@@ -5,6 +5,7 @@ import com.intellij.lang.injection.MultiHostInjector
 import com.intellij.lang.injection.MultiHostRegistrar
 import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
+import com.intellij.psi.impl.source.tree.injected.InjectionBackgroundSuppressor
 import io.mayasoft.renpy.lexer.PhysicalLineReader
 import io.mayasoft.renpy.lexer.RenPyLogicalLineScanner
 import io.mayasoft.renpy.psi.RenPyIfCondition
@@ -36,7 +37,7 @@ import io.mayasoft.renpy.psi.RenPyStoreValue
  * For [RenPyPythonArgumentList], the arguments are wrapped with a synthetic `call(` prefix and `)` suffix
  * in [MultiHostRegistrar.addPlace], providing a valid Python call AST context for IDE syntax analysis.
  */
-class RenPyPythonInjector : MultiHostInjector {
+class RenPyPythonInjector : MultiHostInjector, InjectionBackgroundSuppressor {
     override fun elementsToInjectIn(): List<Class<out PsiElement>> =
         listOf(
             RenPyPythonLine::class.java,

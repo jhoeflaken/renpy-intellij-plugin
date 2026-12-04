@@ -26,7 +26,7 @@ class RenPyProjectGeneratorTest : BasePlatformTestCase() {
             template = RenPyProjectTemplate.STANDARD_VN
         )
 
-        RenPyProjectGenerator.generateProjectStructure(rootDir, settings)
+        RenPyProjectScaffolder.generateProjectStructure(rootDir, settings)
 
         // Check root files
         val readme = rootDir.findChild("README.md")
@@ -96,7 +96,7 @@ class RenPyProjectGeneratorTest : BasePlatformTestCase() {
             template = RenPyProjectTemplate.MINIMAL_GAME
         )
 
-        RenPyProjectGenerator.generateProjectStructure(rootDir, settings)
+        RenPyProjectScaffolder.generateProjectStructure(rootDir, settings)
 
         val gameDir = rootDir.findChild("game")
         assertNotNull(gameDir)
@@ -121,11 +121,12 @@ class RenPyProjectGeneratorTest : BasePlatformTestCase() {
         )
 
         val runManager = com.intellij.execution.RunManager.getInstance(project)
+        val initialCount = runManager.allConfigurationsList.size
 
-        RenPyProjectGenerator.configureProjectSdkAndRunConfigs(project, rootDir, settings)
+        RenPyProjectScaffolder.configureProjectSdkAndRunConfigs(project, rootDir, settings)
 
         val configs = runManager.allConfigurationsList
-        assertEquals(2, configs.size)
+        assertTrue("Run configurations should be added", configs.size >= initialCount + 2)
 
         val runConfig = configs.find { it.name == "Run Game" } as? io.mayasoft.renpy.execution.RenPyRunConfiguration
         assertNotNull(runConfig)

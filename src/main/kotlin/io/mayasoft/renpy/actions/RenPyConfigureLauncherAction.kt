@@ -5,17 +5,13 @@ import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.ui.Messages
-import io.mayasoft.renpy.RenPyIcons
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.launcher.RenPyEditPyGenerator
 import io.mayasoft.renpy.project.sdk.RenPyProjectSdkSettings
 import java.io.File
 
-@Suppress("ActionPresentationInstantiatedInCtor")
-class RenPyConfigureLauncherAction : AnAction(
-    "Configure ren'py launcher integration (.edit.py)",
-    "Generate .edit.py to enable seamless opening of scripts and errors from the official Ren'Py Launcher",
-    RenPyIcons.FILE
-) {
+@Suppress("DialogTitleCapitalization")
+class RenPyConfigureLauncherAction : AnAction() {
 
     override fun actionPerformed(e: AnActionEvent) {
         val project = e.project ?: return
@@ -27,7 +23,11 @@ class RenPyConfigureLauncherAction : AnAction(
         } else {
             val base = project.basePath?.let { File(it) }
             if (base == null || !base.exists()) {
-                Messages.showErrorDialog(project, "Cannot determine Ren'Py SDK or project directory.", "Ren'Py Launcher Integration")
+                Messages.showErrorDialog(
+                    project,
+                    MessageBundle.message("launcher.renpy.cannot.find.dir"),
+                    MessageBundle.message("launcher.renpy.dialog.title")
+                )
                 return
             }
             base
@@ -35,17 +35,22 @@ class RenPyConfigureLauncherAction : AnAction(
 
         try {
             val file = RenPyEditPyGenerator.writeEditPy(targetDir)
-            val message = "Generated .edit.py integration file at:\n${file.absolutePath}\n\nRen'Py Launcher will now open scripts and errors directly in your JetBrains IDE."
+            val message = MessageBundle.message("launcher.renpy.generated.msg", file.absolutePath)
+            val title = MessageBundle.message("launcher.renpy.dialog.title")
             try {
                 NotificationGroupManager.getInstance()
                     .getNotificationGroup("RenPy.Notifications")
-                    .createNotification("Ren'Py Launcher Integration", message, NotificationType.INFORMATION)
+                    .createNotification(title, message, NotificationType.INFORMATION)
                     .notify(project)
             } catch (_: Exception) {
-                Messages.showInfoMessage(project, message, "Ren'Py Launcher Integration")
+                Messages.showInfoMessage(project, message, title)
             }
         } catch (ex: Exception) {
-            Messages.showErrorDialog(project, "Failed to write .edit.py: ${ex.message}", "Ren'Py Launcher Integration")
+            Messages.showErrorDialog(
+                project,
+                MessageBundle.message("launcher.renpy.error.msg", ex.message ?: ""),
+                MessageBundle.message("launcher.renpy.dialog.title")
+            )
         }
     }
 }

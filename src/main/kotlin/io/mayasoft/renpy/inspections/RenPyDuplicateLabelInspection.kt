@@ -8,6 +8,7 @@ import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.util.indexing.FileBasedIndex
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.language.RenPyFile
 import io.mayasoft.renpy.language.labelsIn
 import io.mayasoft.renpy.lexer.RenPyLabelIndex
@@ -41,7 +42,7 @@ class RenPyDuplicateLabelInspection : LocalInspectionTool() {
                     }
 
                     if (count > 1) {
-                        holder.registerProblem(element, "Duplicate label '$qName'")
+                        holder.registerProblem(element, MessageBundle.message("inspection.renpy.duplicate.label.problem", qName))
                     }
                 }
                 super.visitElement(element)

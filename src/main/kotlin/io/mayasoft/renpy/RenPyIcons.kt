@@ -9,4 +9,7 @@ object RenPyIcons {
 
     @JvmField
     val PROJECT: Icon = IconLoader.getIcon("/icons/renpy.svg", RenPyIcons::class.java)
+
+    @JvmField
+    val PYTHON: Icon = IconLoader.getIcon("/icons/python.svg", RenPyIcons::class.java)
 }

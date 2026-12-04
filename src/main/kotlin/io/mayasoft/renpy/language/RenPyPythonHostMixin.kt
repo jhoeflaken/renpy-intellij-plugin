@@ -9,6 +9,7 @@ import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.PsiLanguageInjectionHost
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.IncorrectOperationException
+import com.intellij.psi.impl.source.tree.injected.InjectionBackgroundSuppressor
 import io.mayasoft.renpy.psi.RenPyIfCondition
 import io.mayasoft.renpy.psi.RenPyCallExpression
 import io.mayasoft.renpy.psi.RenPyJumpExpression
@@ -19,7 +20,7 @@ import io.mayasoft.renpy.psi.RenPyMenuStatement
 import io.mayasoft.renpy.psi.RenPyMenuChoice
 import io.mayasoft.renpy.psi.RenPyStoreValue
 
-abstract class RenPyPythonHostMixin(node: ASTNode) : ASTWrapperPsiElement(node), PsiLanguageInjectionHost {
+abstract class RenPyPythonHostMixin(node: ASTNode) : ASTWrapperPsiElement(node), PsiLanguageInjectionHost, InjectionBackgroundSuppressor {
     override fun isValidHost(): Boolean = isValid
 
     override fun createLiteralTextEscaper(): LiteralTextEscaper<out PsiLanguageInjectionHost> =

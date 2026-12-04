@@ -775,7 +775,10 @@ object RenPyBuiltInCatalog {
             Triple("fast", "{fast}", "Displays preceding text instantly without typewriter animation."),
             Triple("nw", "{nw}", "No-wait: automatically advances to the next dialogue line when text finishes typing."),
             Triple("alpha", "{alpha=0.5}...{/alpha}", "Adjusts text opacity from 0.0 (transparent) to 1.0 (opaque)."),
-            Triple("cps", "{cps=N}...{/cps}", "Changes text typing speed (characters per second) for enclosed text.")
+            Triple("space", "{space=pixels}", "Inserts horizontal space in pixels."),
+            Triple("vspace", "{vspace=pixels}", "Inserts vertical space in pixels."),
+            Triple("cps", "{cps=N}...{/cps}", "Changes text typing speed (characters per second) for enclosed text."),
+            Triple("k", "{k=kerning}...{/k}", "Adjusts kerning / letter spacing between characters.")
         )
 
         for (tag in textTags) {
@@ -785,6 +788,93 @@ object RenPyBuiltInCatalog {
                 signature = tag.second,
                 description = tag.third,
                 docUrl = "https://www.renpy.org/doc/html/text.html#text-tags"
+            ))
+        }
+
+        // ==========================================
+        // 6. Screen Language UI Elements
+        // ==========================================
+        val screenUiElements = listOf(
+            Triple("vbox", "vbox:", "Lays out child displayables vertically."),
+            Triple("hbox", "hbox:", "Lays out child displayables horizontally."),
+            Triple("frame", "frame:", "Draws a background window/frame around contained displayables."),
+            Triple("window", "window:", "Draws the standard dialogue window around contained displayables."),
+            Triple("grid", "grid cols rows:", "Lays out child displayables in a regular 2D grid."),
+            Triple("fixed", "fixed:", "Allows child displayables to be positioned freely using pos/anchor/align properties."),
+            Triple("button", "button action Action:", "Creates an interactive clickable button container."),
+            Triple("textbutton", "textbutton \"Label\" action Action", "Creates a clickable button containing text."),
+            Triple("imagebutton", "imagebutton idle \"img.png\" hover \"img_h.png\" action Action", "Creates a clickable button displaying an image."),
+            Triple("bar", "bar value Value", "Displays an interactive or display bar (horizontal by default)."),
+            Triple("vbar", "vbar value Value", "Displays a vertical bar."),
+            Triple("viewport", "viewport:", "Creates a scrollable viewport container for large contents."),
+            Triple("vpgrid", "vpgrid cols N rows M:", "Optimized grid viewport supporting large numbers of children."),
+            Triple("draggroup", "draggroup:", "Groups draggable displayables together."),
+            Triple("drag", "drag:", "Creates a draggable displayable within a draggroup or screen."),
+            Triple("imagemap", "imagemap:", "Defines an interactive image with clickable hotspots."),
+            Triple("hotspot", "hotspot (x, y, w, h) action Action", "Defines a clickable region inside an imagemap."),
+            Triple("hotbar", "hotbar (x, y, w, h) value Value", "Defines an adjustable bar region inside an imagemap."),
+            Triple("add", "add \"image_name\"", "Adds an image, animation, or displayable to the screen."),
+            Triple("text", "text \"Dialogue or UI text\"", "Displays formatted text inside the screen."),
+            Triple("input", "input default \"default_text\"", "Allows the player to type and enter text interactively."),
+            Triple("key", "key \"key_name\" action Action", "Binds a keyboard key press to a screen action."),
+            Triple("timer", "timer seconds action Action repeat False", "Runs a screen action after a specified timeout."),
+            Triple("mousearea", "mousearea:", "Detects when the mouse enters or leaves a screen region."),
+            Triple("side", "side \"c r b\":", "Positions displayables around the corners/sides of a center area."),
+            Triple("dismiss", "dismiss action Action", "Catches clicks outside modal dialogs/screens to close them.")
+        )
+
+        for (el in screenUiElements) {
+            add(BuiltInEntry(
+                name = el.first,
+                category = "Screen Element",
+                signature = el.second,
+                description = el.third,
+                docUrl = "https://www.renpy.org/doc/html/screens.html"
+            ))
+        }
+
+        // ==========================================
+        // 7. Standard Screen Actions
+        // ==========================================
+        val screenActions = listOf(
+            Triple("Return", "Return(value=None)", "Pops the current screen or ends the current call screen statement."),
+            Triple("Jump", "Jump(label)", "Jumps gameplay to the target label in script."),
+            Triple("Show", "Show(screen, transition=None, *args, **kwargs)", "Shows another screen on top of the current display."),
+            Triple("Hide", "Hide(screen, transition=None)", "Hides the specified screen."),
+            Triple("ToggleScreen", "ToggleScreen(screen, transition=None)", "Toggles the visibility of a screen on/off."),
+            Triple("SetVariable", "SetVariable(name, value)", "Sets the store variable with name to value."),
+            Triple("ToggleVariable", "ToggleVariable(name, true_value=True, false_value=False)", "Toggles the boolean value of a variable."),
+            Triple("SetScreenVariable", "SetScreenVariable(name, value)", "Sets a screen-local variable to value."),
+            Triple("ToggleScreenVariable", "ToggleScreenVariable(name)", "Toggles the boolean value of a screen-local variable."),
+            Triple("ShowMenu", "ShowMenu(screen='save')", "Enters the game menu and displays the specified menu screen."),
+            Triple("MainMenu", "MainMenu(confirm=True)", "Returns the game back to the main menu screen."),
+            Triple("Quit", "Quit(confirm=True)", "Prompts and quits the game application."),
+            Triple("Confirm", "Confirm(prompt, yes_action, no_action=None)", "Displays a confirmation modal before running yes_action."),
+            Triple("Notify", "Notify(message)", "Displays a transient notification banner with message on screen."),
+            Triple("Function", "Function(callable, *args, **kwargs)", "Invokes an arbitrary Python callable function when activated."),
+            Triple("NullAction", "NullAction()", "A no-op action that leaves the button sensitive/clickable."),
+            Triple("OpenURL", "OpenURL(url)", "Opens a web URL in the user's default browser."),
+            Triple("Play", "Play(channel, file, **kwargs)", "Plays an audio file on the specified audio channel."),
+            Triple("Stop", "Stop(channel, fadeout=None)", "Stops audio playback on the specified channel."),
+            Triple("Queue", "Queue(channel, file, **kwargs)", "Queues an audio file to play after the current track finishes."),
+            Triple("PauseAudio", "PauseAudio(channel, value=True)", "Pauses or unpauses playback on an audio channel."),
+            Triple("FileSave", "FileSave(slot, confirm=True)", "Saves the current game state into the specified save slot."),
+            Triple("FileLoad", "FileLoad(slot, confirm=True)", "Loads the game state from the specified save slot."),
+            Triple("FileDelete", "FileDelete(slot, confirm=True)", "Deletes the save data from the specified slot."),
+            Triple("FilePage", "FilePage(page)", "Switches the current save/load menu page."),
+            Triple("QuickSave", "QuickSave()", "Performs a quicksave in the quick save slot."),
+            Triple("QuickLoad", "QuickLoad()", "Loads the most recent quicksave state."),
+            Triple("Rollback", "Rollback()", "Rolls back gameplay by one dialogue step."),
+            Triple("Help", "Help(help=None)", "Displays the help / keybindings screen.")
+        )
+
+        for (act in screenActions) {
+            add(BuiltInEntry(
+                name = act.first,
+                category = "Screen Action",
+                signature = act.second,
+                description = act.third,
+                docUrl = "https://www.renpy.org/doc/html/screen_actions.html"
             ))
         }
 

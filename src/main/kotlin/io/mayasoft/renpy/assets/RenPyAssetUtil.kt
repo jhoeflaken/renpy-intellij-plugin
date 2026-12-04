@@ -1,6 +1,7 @@
 package io.mayasoft.renpy.assets
 
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.project.guessProjectDir
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
@@ -37,7 +38,7 @@ object RenPyAssetUtil {
      * Finds all image files in the project matching supported image extensions.
      */
     fun findAllImageFiles(project: Project): List<VirtualFile> {
-        val scope = GlobalSearchScope.projectScope(project)
+        val scope = GlobalSearchScope.allScope(project)
         val files = mutableListOf<VirtualFile>()
         for (ext in IMAGE_EXTENSIONS) {
             files.addAll(FilenameIndex.getAllFilesByExt(project, ext, scope))
@@ -49,7 +50,7 @@ object RenPyAssetUtil {
      * Finds all audio files in the project matching supported audio extensions.
      */
     fun findAllAudioFiles(project: Project): List<VirtualFile> {
-        val scope = GlobalSearchScope.projectScope(project)
+        val scope = GlobalSearchScope.allScope(project)
         val files = mutableListOf<VirtualFile>()
         for (ext in AUDIO_EXTENSIONS) {
             files.addAll(FilenameIndex.getAllFilesByExt(project, ext, scope))
@@ -99,10 +100,23 @@ object RenPyAssetUtil {
         val clean = nameOrPath.trim('"', '\'', ' ', '\t')
         if (clean.isEmpty()) return null
         val psiManager = PsiManager.getInstance(project)
+
+        // 1. Direct relative path lookup from project root and game/ folder
+        val baseDir = project.guessProjectDir()
+        if (baseDir != null) {
+            val direct = baseDir.findFileByRelativePath(clean)
+                ?: baseDir.findFileByRelativePath("game/$clean")
+                ?: baseDir.findFileByRelativePath(clean.removePrefix("game/"))
+            if (direct != null && direct.isValid) {
+                val psi = psiManager.findFile(direct)
+                if (psi != null) return psi
+            }
+        }
+
         val allImages = findAllImageFiles(project)
         val normalizedTarget = clean.replace('_', ' ').replace('/', ' ').lowercase()
 
-        // 1. Direct or normalized path/name match
+        // 2. Direct or normalized path/name match across project images
         for (vFile in allImages) {
             val autoName = toRenPyImageName(vFile).lowercase()
             val filename = vFile.name.lowercase()
@@ -137,6 +151,19 @@ object RenPyAssetUtil {
         val clean = nameOrPath.trim('"', '\'', ' ', '\t')
         if (clean.isEmpty()) return null
         val psiManager = PsiManager.getInstance(project)
+
+        // 1. Direct relative path lookup from project root and game/ folder
+        val baseDir = project.guessProjectDir()
+        if (baseDir != null) {
+            val direct = baseDir.findFileByRelativePath(clean)
+                ?: baseDir.findFileByRelativePath("game/$clean")
+                ?: baseDir.findFileByRelativePath(clean.removePrefix("game/"))
+            if (direct != null && direct.isValid) {
+                val psi = psiManager.findFile(direct)
+                if (psi != null) return psi
+            }
+        }
+
         val allAudio = findAllAudioFiles(project)
         val targetPath = clean.replace('\\', '/').lowercase()
         val targetName = clean.substringAfterLast('/').substringAfterLast('\\').lowercase()

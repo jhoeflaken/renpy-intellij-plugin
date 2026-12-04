@@ -198,7 +198,7 @@ object RenPyStoryFlowBuilder {
             val labelStatements = PsiTreeUtil.findChildrenOfType(file, RenPyLabelStatement::class.java)
 
             for (labelStmt in labelStatements) {
-                val labelName = labelStmt.labelDeclaration?.text?.trim() ?: continue
+                val labelName = labelStmt.labelDeclaration.text.trim()
                 val isEntry = labelName in setOf("start", "splashscreen", "main_menu", "after_load")
                 val nodeId = "label_$labelName"
 

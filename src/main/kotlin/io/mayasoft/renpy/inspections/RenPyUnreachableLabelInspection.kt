@@ -8,6 +8,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.searches.ReferencesSearch
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.psi.RenPyLabelDeclaration
 import io.mayasoft.renpy.psi.RenPyLabelStatement
 
@@ -43,7 +44,7 @@ class RenPyUnreachableLabelInspection : LocalInspectionTool() {
                     if (!hasReferences) {
                         holder.registerProblem(
                             element,
-                            "Label '$labelName' is never jumped to or called (unreachable/unused)",
+                            MessageBundle.message("inspection.renpy.unreachable.label.problem", labelName),
                             DeleteUnusedLabelQuickFix(labelName)
                         )
                     }
@@ -55,9 +56,9 @@ class RenPyUnreachableLabelInspection : LocalInspectionTool() {
 }
 
 class DeleteUnusedLabelQuickFix(private val labelName: String) : LocalQuickFix {
-    override fun getName(): String = "Safe delete label '$labelName'"
+    override fun getName(): String = MessageBundle.message("quickfix.renpy.delete.label.name", labelName)
 
-    override fun getFamilyName(): String = "Delete unused label"
+    override fun getFamilyName(): String = MessageBundle.message("quickfix.renpy.delete.label.family")
 
     override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
         val element = descriptor.psiElement

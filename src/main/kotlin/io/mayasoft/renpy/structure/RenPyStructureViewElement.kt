@@ -26,7 +26,7 @@ class RenPyStructureViewElement(private val element: NavigatablePsiElement) : St
         return when (element) {
             is RenPyFile -> PresentationData(element.name, null, RenPyIcons.FILE, null)
             is RenPyLabelStatement -> {
-                val name = element.labelDeclaration?.text ?: "label"
+                val name = element.labelDeclaration.text
                 PresentationData(name, "label", AllIcons.Nodes.Method, null)
             }
             is RenPyScreenStatement -> {

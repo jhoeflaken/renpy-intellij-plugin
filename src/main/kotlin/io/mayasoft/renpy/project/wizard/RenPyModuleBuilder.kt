@@ -20,6 +20,6 @@ class RenPyModuleBuilder : ModuleBuilder() {
     override fun setupRootModel(modifiableRootModel: ModifiableRootModel) {
         val contentEntry = doAddContentEntry(modifiableRootModel) ?: return
         val rootPath = contentEntry.file ?: return
-        RenPyProjectGenerator.generateProjectStructure(rootPath, settings)
+        RenPyProjectScaffolder.generateProjectStructure(rootPath, settings)
     }
 }

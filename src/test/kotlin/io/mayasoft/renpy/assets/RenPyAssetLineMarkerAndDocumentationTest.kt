@@ -37,6 +37,30 @@ class RenPyAssetLineMarkerAndDocumentationTest : BasePlatformTestCase() {
         assertNotNull("Show statement leaf should have line marker", showMarker)
     }
 
+    fun testDirectImagePathLineMarkerAndHover() {
+        myFixture.addFileToProject("game/gui/game_menu.png", "menu image bytes")
+
+        val file = myFixture.configureByText(
+            "gui.rpy",
+            """
+            define gui.game_menu_background = "gui/game_menu.png"
+            """.trimIndent()
+        )
+
+        val strLeaf = file.findElementAt(file.text.indexOf("gui/game_menu.png") + 2)
+        assertNotNull(strLeaf)
+
+        val markerProvider = RenPyAssetLineMarkerProvider()
+        val marker = markerProvider.getLineMarkerInfo(strLeaf!!)
+        assertNotNull("Direct string pointing to gui/game_menu.png should have gutter line marker", marker)
+
+        val docProvider = io.mayasoft.renpy.doc.RenPyDocumentationProvider()
+        val doc = docProvider.generateDoc(strLeaf, strLeaf)
+        assertNotNull("Hover doc on gui/game_menu.png should produce documentation card", doc)
+        assertTrue(doc!!.contains("Ren'Py Image"))
+        assertTrue(doc.contains("game_menu.png"))
+    }
+
     fun testAssetDocumentation() {
         val imageFile = myFixture.addFileToProject("game/images/bg room.png", "image content")
         val audioFile = myFixture.addFileToProject("game/audio/theme.ogg", "audio content")

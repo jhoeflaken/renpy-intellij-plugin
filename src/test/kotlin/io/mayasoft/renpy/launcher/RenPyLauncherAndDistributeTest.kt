@@ -10,6 +10,8 @@ import io.mayasoft.renpy.execution.RenPyRunConfiguration
 import io.mayasoft.renpy.execution.RenPyRunConfigurationType
 import java.io.File
 
+import io.mayasoft.renpy.execution.findRenPyRunConfigurationType
+
 class RenPyLauncherAndDistributeTest : BasePlatformTestCase() {
 
     fun testGenerateEditPyContent() {
@@ -35,7 +37,7 @@ class RenPyLauncherAndDistributeTest : BasePlatformTestCase() {
     }
 
     fun testDistributeRunConfigurationFactory() {
-        val type = RenPyRunConfigurationType.getInstance()
+        val type = findRenPyRunConfigurationType()
         val factory = type.distributeProjectFactory
         assertNotNull(factory)
         assertEquals("Build Distribution", factory.name)

@@ -75,9 +75,33 @@ class RenPyAssetDocumentationProvider : AbstractDocumentationProvider() {
         val vFile = file?.virtualFile
         val path = vFile?.path ?: "Declared in script"
         val size = vFile?.length?.let { formatBytes(it) } ?: "N/A"
-        val fileUrl = vFile?.url
+        var dimensions = ""
+        val bytes = try { vFile?.contentsToByteArray() } catch (_: Exception) { null }
+        val base64 = if (bytes != null && bytes.isNotEmpty()) {
+            try {
+                val img = javax.imageio.ImageIO.read(java.io.ByteArrayInputStream(bytes))
+                if (img != null) {
+                    dimensions = "<p><b>Dimensions:</b> ${img.width} &times; ${img.height} px</p>"
+                }
+            } catch (_: Exception) {}
+            java.util.Base64.getEncoder().encodeToString(bytes)
+        } else null
 
-        val imgTag = if (fileUrl != null) "<p><img src='$fileUrl' width='160'/></p>" else ""
+        val mimeType = when (vFile?.extension?.lowercase()) {
+            "jpg", "jpeg" -> "image/jpeg"
+            "webp" -> "image/webp"
+            "svg" -> "image/svg+xml"
+            "gif" -> "image/gif"
+            else -> "image/png"
+        }
+
+        val fileUrl = vFile?.url
+        val imgTag = if (base64 != null) {
+            "<p style='margin-top: 8px;'><img src='data:$mimeType;base64,$base64' width='220'/></p>"
+        } else if (fileUrl != null) {
+            "<p style='margin-top: 8px;'><img src='$fileUrl' width='220'/></p>"
+        } else ""
+
         return """
             <html>
             <body>
@@ -85,6 +109,7 @@ class RenPyAssetDocumentationProvider : AbstractDocumentationProvider() {
             <p><b>Name:</b> $name</p>
             <p><b>Path:</b> $path</p>
             <p><b>File size:</b> $size</p>
+            $dimensions
             $imgTag
             </body>
             </html>

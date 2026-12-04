@@ -52,7 +52,8 @@ class RenPyFoldingBuilder : FoldingBuilderEx(), DumbAware {
         for (statement in blockStatements) {
             val textRange = statement.textRange
             val startLine = document.getLineNumber(textRange.startOffset)
-            val endLine = document.getLineNumber(textRange.endOffset)
+            val contentEnd = (textRange.endOffset - 1).coerceAtLeast(textRange.startOffset)
+            val endLine = document.getLineNumber(contentEnd)
             if (endLine > startLine) {
                 val colon = statement.node.findChildByType(RenPyTypes.COLON)
                 val foldStart = if (colon != null) {

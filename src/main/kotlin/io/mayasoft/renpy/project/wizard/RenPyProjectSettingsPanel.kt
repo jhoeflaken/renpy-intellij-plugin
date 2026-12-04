@@ -8,8 +8,11 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextField
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.JBUI
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.project.theme.RenPyColorScheme
 import io.mayasoft.renpy.project.theme.RenPyColorThemeUtil
+import com.intellij.ui.JBColor
+import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.Dimension
 import java.awt.Graphics
@@ -17,11 +20,13 @@ import java.awt.event.ItemEvent
 import javax.swing.DefaultComboBoxModel
 import javax.swing.JButton
 import javax.swing.JPanel
+import javax.swing.event.DocumentEvent
 
 data class RenPyResolution(val width: Int, val height: Int, val label: String) {
     override fun toString(): String = label
 }
 
+@Suppress("UseJBColor", "UseHtmlChunkToolTip")
 class RenPyProjectSettingsPanel {
     private val titleField = JBTextField("My Ren'Py Game")
     private val authorField = JBTextField("Author")
@@ -35,7 +40,7 @@ class RenPyProjectSettingsPanel {
     private val resolutionComboBox = ComboBox(DefaultComboBoxModel(resolutions.toTypedArray()))
 
     private val colorSchemeComboBox = ComboBox(DefaultComboBoxModel(RenPyColorThemeUtil.PRESETS.toTypedArray()))
-    private val themeModeComboBox = ComboBox(arrayOf("Dark Theme", "Light Theme"))
+    private val themeModeComboBox = ComboBox(arrayOf(MessageBundle.message("wizard.renpy.theme.dark"), MessageBundle.message("wizard.renpy.theme.light")))
     private val accentColorField = JBTextField("#0099cc")
     private val colorPreviewButton = object : JButton() {
         override fun paintComponent(g: Graphics) {
@@ -45,13 +50,13 @@ class RenPyProjectSettingsPanel {
                 val c = Color(hex.removePrefix("#").toInt(16))
                 g.color = c
                 g.fillRect(4, 4, width - 8, height - 8)
-                g.color = Color.DARK_GRAY
+                g.color = JBColor.DARK_GRAY
                 g.drawRect(4, 4, width - 8, height - 8)
             } catch (_: Exception) {}
         }
     }.apply {
         preferredSize = Dimension(JBUI.scale(40), JBUI.scale(24))
-        toolTipText = "Choose accent color"
+        toolTipText = MessageBundle.message("wizard.renpy.accent.choose.tooltip")
         addActionListener {
             val currentHex = RenPyColorThemeUtil.normalizeHex(accentColorField.text)
             val initialColor = try {
@@ -59,7 +64,7 @@ class RenPyProjectSettingsPanel {
             } catch (_: Exception) {
                 Color(0, 153, 204)
             }
-            val chosen: Color? = ColorChooserService.getInstance().showDialog(this, "Select GUI Accent Color", initialColor)
+            val chosen: Color? = ColorChooserService.getInstance().showDialog(this, MessageBundle.message("wizard.renpy.accent.choose.title"), initialColor)
             if (chosen != null) {
                 accentColorField.text = String.format("#%02x%02x%02x", chosen.red, chosen.green, chosen.blue)
                 colorSchemeComboBox.selectedItem = RenPyColorThemeUtil.PRESETS.last()
@@ -68,13 +73,13 @@ class RenPyProjectSettingsPanel {
         }
     }
 
-    private val templateComboBox = ComboBox(DefaultComboBoxModel(RenPyProjectTemplate.values()))
+    private val templateComboBox = ComboBox(DefaultComboBoxModel(RenPyProjectTemplate.entries.toTypedArray()))
     private val sdkPathField = TextFieldWithBrowseButton().apply {
         addBrowseFolderListener(
             null,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
-                .withTitle("Select Ren'Py SDK Directory")
-                .withDescription("Choose the directory containing renpy.exe, renpy.sh, or renpy.py")
+                .withTitle(MessageBundle.message("wizard.renpy.sdk.choose.title"))
+                .withDescription(MessageBundle.message("wizard.renpy.sdk.choose.desc"))
         )
     }
 
@@ -98,27 +103,27 @@ class RenPyProjectSettingsPanel {
         }
 
         accentColorField.document.addDocumentListener(object : com.intellij.ui.DocumentAdapter() {
-            override fun textChanged(e: javax.swing.event.DocumentEvent) {
+            override fun textChanged(e: DocumentEvent) {
                 colorPreviewButton.repaint()
             }
         })
 
-        val colorRow = JPanel(java.awt.BorderLayout(JBUI.scale(6), 0)).apply {
-            add(accentColorField, java.awt.BorderLayout.CENTER)
-            add(colorPreviewButton, java.awt.BorderLayout.EAST)
+        val colorRow = JPanel(BorderLayout(JBUI.scale(6), 0)).apply {
+            add(accentColorField, BorderLayout.CENTER)
+            add(colorPreviewButton, BorderLayout.EAST)
         }
 
         panel = FormBuilder.createFormBuilder()
-            .addLabeledComponent(JBLabel("Game Title:"), titleField, 1, false)
-            .addLabeledComponent(JBLabel("Author:"), authorField, 1, false)
-            .addLabeledComponent(JBLabel("Screen Resolution:"), resolutionComboBox, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.title.label")), titleField, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.author.label")), authorField, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.resolution.label")), resolutionComboBox, 1, false)
             .addSeparator()
-            .addLabeledComponent(JBLabel("GUI Color Scheme:"), colorSchemeComboBox, 1, false)
-            .addLabeledComponent(JBLabel("Theme Background:"), themeModeComboBox, 1, false)
-            .addLabeledComponent(JBLabel("Accent Color:"), colorRow, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.colorscheme.label")), colorSchemeComboBox, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.thememode.label")), themeModeComboBox, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.accentcolor.label")), colorRow, 1, false)
             .addSeparator()
-            .addLabeledComponent(JBLabel("Project Template:"), templateComboBox, 1, false)
-            .addLabeledComponent(JBLabel("Ren'Py SDK Path (optional):"), sdkPathField, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.template.label")), templateComboBox, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("wizard.renpy.sdk.label")), sdkPathField, 1, false)
             .panel
     }
 

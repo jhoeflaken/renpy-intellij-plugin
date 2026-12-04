@@ -19,9 +19,11 @@ import com.intellij.ui.components.JBTextField
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import io.mayasoft.renpy.i18n.MessageBundle
 import io.mayasoft.renpy.project.theme.RenPyColorScheme
 import io.mayasoft.renpy.project.theme.RenPyColorThemeUtil
-import io.mayasoft.renpy.project.wizard.RenPyProjectGenerator
+import io.mayasoft.renpy.project.wizard.RenPyProjectScaffolder
+import com.intellij.ui.JBColor
 import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.Dimension
@@ -34,18 +36,19 @@ import javax.swing.JPanel
 import javax.swing.event.DocumentEvent
 import javax.swing.event.DocumentListener
 
+@Suppress("UseJBColor", "UseHtmlChunkToolTip")
 class RenPySdkConfigurable(private val project: Project) : SearchableConfigurable {
 
     private val sdkPathField = TextFieldWithBrowseButton()
     private val statusLabel = JBLabel()
-    private val hideCompiledFilesCheckBox = JBCheckBox("Hide compiled Ren'Py files (*.rpyc, *.rpymc, *.rpyb) in Project View", true)
-    private val hideRuntimeLogsCheckBox = JBCheckBox("Hide runtime log & crash files (log.txt, traceback.txt, errors.txt)", true)
-    private val hideCacheAndSavesCheckBox = JBCheckBox("Hide cache and save directories (cache/, saves/, *.save, persistent)", true)
+    private val hideCompiledFilesCheckBox = JBCheckBox(MessageBundle.message("settings.renpy.hide.compiled"), true)
+    private val hideRuntimeLogsCheckBox = JBCheckBox(MessageBundle.message("settings.renpy.hide.logs"), true)
+    private val hideCacheAndSavesCheckBox = JBCheckBox(MessageBundle.message("settings.renpy.hide.caches"), true)
     private val settings = RenPyProjectSdkSettings.getInstance(project)
 
     // GUI Color Scheme controls
     private val colorSchemeComboBox = ComboBox(DefaultComboBoxModel(RenPyColorThemeUtil.PRESETS.toTypedArray()))
-    private val themeModeComboBox = ComboBox(arrayOf("Dark Theme", "Light Theme"))
+    private val themeModeComboBox = ComboBox(arrayOf(MessageBundle.message("wizard.renpy.theme.dark"), MessageBundle.message("wizard.renpy.theme.light")))
     private val accentColorField = JBTextField("#0099cc")
     private val colorPreviewButton = object : JButton() {
         override fun paintComponent(g: Graphics) {
@@ -55,13 +58,13 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
                 val c = Color(hex.removePrefix("#").toInt(16))
                 g.color = c
                 g.fillRect(4, 4, width - 8, height - 8)
-                g.color = Color.DARK_GRAY
+                g.color = JBColor.DARK_GRAY
                 g.drawRect(4, 4, width - 8, height - 8)
             } catch (_: Exception) {}
         }
     }.apply {
         preferredSize = Dimension(JBUI.scale(40), JBUI.scale(24))
-        toolTipText = "Choose accent color"
+        toolTipText = MessageBundle.message("wizard.renpy.accent.choose.tooltip")
         addActionListener {
             val currentHex = RenPyColorThemeUtil.normalizeHex(accentColorField.text)
             val initialColor = try {
@@ -69,7 +72,7 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
             } catch (_: Exception) {
                 Color(0, 153, 204)
             }
-            val chosen: Color? = ColorChooserService.getInstance().showDialog(this, "Select GUI Accent Color", initialColor)
+            val chosen: Color? = ColorChooserService.getInstance().showDialog(this, MessageBundle.message("wizard.renpy.accent.choose.title"), initialColor)
             if (chosen != null) {
                 accentColorField.text = String.format("#%02x%02x%02x", chosen.red, chosen.green, chosen.blue)
                 colorSchemeComboBox.selectedItem = RenPyColorThemeUtil.PRESETS.last()
@@ -78,7 +81,7 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
         }
     }
 
-    private val applyColorButton = JButton("Apply Color Scheme to Project").apply {
+    private val applyColorButton = JButton(MessageBundle.message("settings.renpy.color.apply.btn")).apply {
         addActionListener {
             applyColorSchemeToProject()
         }
@@ -86,14 +89,14 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
 
     override fun getId(): String = "io.mayasoft.renpy.settings.RenPySdkConfigurable"
 
-    override fun getDisplayName(): String = "Ren'Py"
+    override fun getDisplayName(): String = MessageBundle.message("renpy.settings.display.name")
 
     override fun createComponent(): JComponent {
         sdkPathField.addBrowseFolderListener(
             project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
-                .withTitle("Select Ren'Py SDK Directory")
-                .withDescription("Choose the folder containing renpy.exe, renpy.py, or renpy.sh")
+                .withTitle(MessageBundle.message("settings.renpy.sdk.choose.title"))
+                .withDescription(MessageBundle.message("settings.renpy.sdk.choose.desc"))
         )
 
         sdkPathField.textField.document.addDocumentListener(object : DocumentListener {
@@ -114,7 +117,7 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
         }
 
         accentColorField.document.addDocumentListener(object : com.intellij.ui.DocumentAdapter() {
-            override fun textChanged(e: javax.swing.event.DocumentEvent) {
+            override fun textChanged(e: DocumentEvent) {
                 colorPreviewButton.repaint()
             }
         })
@@ -125,16 +128,16 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
         }
 
         val form = FormBuilder.createFormBuilder()
-            .addLabeledComponent("Ren'Py SDK path:", sdkPathField)
+            .addLabeledComponent(MessageBundle.message("wizard.renpy.sdk.label"), sdkPathField)
             .addComponent(statusLabel)
             .addSeparator()
             .addComponent(hideCompiledFilesCheckBox)
             .addComponent(hideRuntimeLogsCheckBox)
             .addComponent(hideCacheAndSavesCheckBox)
             .addSeparator()
-            .addLabeledComponent(JBLabel("Preset color scheme:"), colorSchemeComboBox, 1, false)
-            .addLabeledComponent(JBLabel("Theme background:"), themeModeComboBox, 1, false)
-            .addLabeledComponent(JBLabel("Accent color:"), colorRow, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("settings.renpy.color.preset")), colorSchemeComboBox, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("settings.renpy.color.theme")), themeModeComboBox, 1, false)
+            .addLabeledComponent(JBLabel(MessageBundle.message("settings.renpy.color.accent")), colorRow, 1, false)
             .addComponent(applyColorButton)
             .addComponentFillVertically(JBPanel<JBPanel<*>>(), 0)
             .panel
@@ -168,21 +171,27 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
 
                 val guiDir = gameDir.findChild("gui") ?: VfsUtil.createDirectoryIfMissing(gameDir, "gui")
                 if (guiDir != null) {
-                    RenPyProjectGenerator.copyAndTintGuiAssets(guiDir, accentHex, isLight)
+                    RenPyProjectScaffolder.copyAndTintGuiAssets(guiDir, accentHex, isLight)
                 }
             }
 
-            val msg = "GUI color scheme successfully updated to $accentHex (${if (isLight) "Light" else "Dark"} Theme)!"
+            val themeName = if (isLight) MessageBundle.message("wizard.renpy.theme.light") else MessageBundle.message("wizard.renpy.theme.dark")
+            val msg = MessageBundle.message("settings.renpy.color.applied.msg", accentHex, themeName)
+            val title = MessageBundle.message("settings.renpy.color.applied.title")
             try {
                 NotificationGroupManager.getInstance()
                     .getNotificationGroup("RenPy.Notifications")
-                    .createNotification("Ren'Py GUI Colors", msg, NotificationType.INFORMATION)
+                    .createNotification(title, msg, NotificationType.INFORMATION)
                     .notify(project)
             } catch (_: Exception) {
-                Messages.showInfoMessage(project, msg, "Ren'Py GUI Colors")
+                Messages.showInfoMessage(project, msg, title)
             }
         } catch (ex: Exception) {
-            Messages.showErrorDialog(project, "Failed to update GUI colors: ${ex.message}", "Error Updating Colors")
+            Messages.showErrorDialog(
+                project,
+                MessageBundle.message("settings.renpy.color.error.msg", ex.message ?: ""),
+                MessageBundle.message("settings.renpy.color.error.title")
+            )
         }
     }
 
@@ -192,23 +201,23 @@ class RenPySdkConfigurable(private val project: Project) : SearchableConfigurabl
 
         if (path.isEmpty()) {
             if (detected != null) {
-                statusLabel.text = "No custom path set. Using auto-detected path."
+                statusLabel.text = MessageBundle.message("settings.renpy.sdk.no.custom.auto")
                 statusLabel.foreground = UIUtil.getLabelForeground()
             } else {
-                statusLabel.text = "No custom path set. No Ren'Py SDK detected automatically. Please configure the SDK directory path."
+                statusLabel.text = MessageBundle.message("settings.renpy.sdk.no.custom.none")
                 statusLabel.foreground = UIUtil.getErrorForeground()
             }
         } else if (RenPySdkUtil.isValidRenPySdk(path)) {
             val exe = RenPySdkUtil.findExecutable(path)
             if (settings.sdkPath == null || path == detected) {
-                statusLabel.text = "No custom path set. Using auto-detected path."
+                statusLabel.text = MessageBundle.message("settings.renpy.sdk.no.custom.auto")
                 statusLabel.foreground = UIUtil.getLabelForeground()
             } else {
-                statusLabel.text = "Valid SDK located: ${exe?.name ?: "executable found"}"
+                statusLabel.text = MessageBundle.message("settings.renpy.sdk.found", exe?.name ?: "executable found")
                 statusLabel.foreground = UIUtil.getLabelForeground()
             }
         } else {
-            statusLabel.text = "Invalid SDK path. The folder must contain renpy.exe, renpy.py, renpy.sh, or a lib/ folder."
+            statusLabel.text = MessageBundle.message("settings.renpy.sdk.invalid")
             statusLabel.foreground = UIUtil.getErrorForeground()
         }
     }

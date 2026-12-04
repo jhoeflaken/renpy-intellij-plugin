@@ -15,6 +15,32 @@ class RenPyAssetLineMarkerProvider : LineMarkerProvider {
     override fun getLineMarkerInfo(element: PsiElement): LineMarkerInfo<*>? {
         if (element.firstChild != null) return null
 
+        // 1. Direct string literals referencing image or audio assets (e.g., "gui/game_menu.png", "images/bg.png")
+        val text = element.text.trim('"', '\'', ' ', '\t')
+        if (text.isNotEmpty() && text.length >= 3) {
+            val ext = text.substringAfterLast('.', "").lowercase()
+            if (ext in RenPyAssetUtil.IMAGE_EXTENSIONS || text.contains("/images/") || text.startsWith("gui/") || text.startsWith("images/")) {
+                val target = RenPyAssetUtil.resolveImage(element.project, text)
+                if (target != null) {
+                    return NavigationGutterIconBuilder.create(AllIcons.FileTypes.Image)
+                        .setTarget(target)
+                        .setTooltipText("Ren'Py Image: $text")
+                        .setAlignment(GutterIconRenderer.Alignment.LEFT)
+                        .createLineMarkerInfo(element)
+                }
+            } else if (ext in RenPyAssetUtil.AUDIO_EXTENSIONS || text.startsWith("audio/")) {
+                val target = RenPyAssetUtil.resolveAudio(element.project, text)
+                if (target != null) {
+                    return NavigationGutterIconBuilder.create(AllIcons.Actions.Play_forward)
+                        .setTarget(target)
+                        .setTooltipText("Ren'Py Audio: $text")
+                        .setAlignment(GutterIconRenderer.Alignment.LEFT)
+                        .createLineMarkerInfo(element)
+                }
+            }
+        }
+
+        // 2. Statement-level anchors (image, scene, show)
         val parent = element.parent ?: return null
         when (parent) {
             is RenPyImageStatement -> {
@@ -29,11 +55,11 @@ class RenPyAssetLineMarkerProvider : LineMarkerProvider {
             }
             is RenPySceneStatement -> {
                 if (element != getLeafAnchor(parent)) return null
-                val text = parent.text.removePrefix("scene").trim().substringBefore(':').trim()
-                val target = RenPyAssetUtil.resolveImage(element.project, text) ?: return null
+                val sceneText = parent.text.removePrefix("scene").trim().substringBefore(':').trim()
+                val target = RenPyAssetUtil.resolveImage(element.project, sceneText) ?: return null
                 return NavigationGutterIconBuilder.create(AllIcons.FileTypes.Image)
                     .setTarget(target)
-                    .setTooltipText("Ren'Py Scene Image: $text")
+                    .setTooltipText("Ren'Py Scene Image: $sceneText")
                     .setAlignment(GutterIconRenderer.Alignment.LEFT)
                     .createLineMarkerInfo(element)
             }

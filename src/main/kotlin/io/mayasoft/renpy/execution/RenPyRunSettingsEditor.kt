@@ -7,6 +7,7 @@ import com.intellij.openapi.ui.ComboBox
 import com.intellij.openapi.ui.TextFieldWithBrowseButton
 import com.intellij.ui.components.JBTextField
 import com.intellij.util.ui.FormBuilder
+import io.mayasoft.renpy.i18n.MessageBundle
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -22,22 +23,22 @@ class RenPyRunSettingsEditor(private val project: Project) : SettingsEditor<RenP
         gameDirectoryField.addBrowseFolderListener(
             project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
-                .withTitle("Select Game Project Directory")
-                .withDescription("Choose the root folder of the Ren'Py project (containing game/ folder)")
+                .withTitle(MessageBundle.message("runconfig.renpy.editor.gamedir.title"))
+                .withDescription(MessageBundle.message("runconfig.renpy.editor.gamedir.desc"))
         )
 
         sdkPathField.addBrowseFolderListener(
             project,
             FileChooserDescriptorFactory.createSingleFolderDescriptor()
-                .withTitle("Select Ren'Py SDK Directory (Optional)")
-                .withDescription("Leave blank to use project SDK setting")
+                .withTitle(MessageBundle.message("runconfig.renpy.editor.sdk.title"))
+                .withDescription(MessageBundle.message("runconfig.renpy.editor.sdk.desc"))
         )
 
         panel = FormBuilder.createFormBuilder()
-            .addLabeledComponent("Game directory:", gameDirectoryField)
-            .addLabeledComponent("Command:", commandComboBox)
-            .addLabeledComponent("SDK path override (optional):", sdkPathField)
-            .addLabeledComponent("Additional arguments:", additionalArgsField)
+            .addLabeledComponent(MessageBundle.message("runconfig.renpy.editor.gamedir"), gameDirectoryField)
+            .addLabeledComponent(MessageBundle.message("runconfig.renpy.editor.command"), commandComboBox)
+            .addLabeledComponent(MessageBundle.message("runconfig.renpy.editor.sdkoverride"), sdkPathField)
+            .addLabeledComponent(MessageBundle.message("runconfig.renpy.editor.args"), additionalArgsField)
             .panel
     }
 
