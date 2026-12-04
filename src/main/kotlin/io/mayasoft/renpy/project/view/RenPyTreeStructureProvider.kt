@@ -21,6 +21,7 @@ private val CACHE_SAVE_FILES = setOf("persistent")
  * runtime log and crash files (log.txt, traceback.txt, errors.txt), and cache/save directories
  * from the Project View when configured in Ren'Py settings.
  */
+@Suppress("CompanionObjectInExtension")
 class RenPyTreeStructureProvider : TreeStructureProvider, DumbAware {
 
     override fun modify(

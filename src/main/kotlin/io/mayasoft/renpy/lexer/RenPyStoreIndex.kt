@@ -24,6 +24,7 @@ private val STORE_NAME_TOKENS = setOf(
 
 private fun isStoreName(type: IElementType?) = type in STORE_NAME_TOKENS
 
+@Suppress("CompanionObjectInExtension", "DuplicatedCode")
 class RenPyStoreIndex : ScalarIndexExtension<String>() {
     override fun getName(): ID<String, Void> = NAME
     override fun getVersion(): Int = 1

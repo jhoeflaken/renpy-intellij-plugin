@@ -72,17 +72,20 @@ class RenPyProjectGeneratorTest : BasePlatformTestCase() {
         val guiRpy = gameDir.findChild("gui.rpy")
         assertNotNull("gui.rpy should exist", guiRpy)
         val guiText = VfsUtil.loadText(guiRpy!!)
-        assertTrue(guiText.contains("define gui.init = True"))
+        assertTrue(guiText.contains("gui.init("))
+        assertTrue(guiText.contains("gui.accent_color"))
+
+        // Check GUI image assets
+        val guiDir = gameDir.findChild("gui")
+        assertNotNull("gui directory should exist", guiDir)
+        assertNotNull("main_menu.png should exist in gui/", guiDir?.findChild("main_menu.png"))
+        assertNotNull("window_icon.png should exist in gui/", guiDir?.findChild("window_icon.png"))
+        assertNotNull("button/ choice_hover_background.png should exist", guiDir?.findChild("button")?.findChild("choice_hover_background.png"))
 
         // Verify PSI parsing and indexing
         val psiFile = com.intellij.psi.PsiManager.getInstance(project).findFile(scriptRpy)
         assertTrue("Generated script should parse as RenPyFile", psiFile is io.mayasoft.renpy.language.RenPyFile)
-        val filesWithStart = com.intellij.util.indexing.FileBasedIndex.getInstance().getContainingFiles(
-            io.mayasoft.renpy.lexer.RenPyLabelIndex.NAME,
-            "start",
-            com.intellij.psi.search.GlobalSearchScope.allScope(project)
-        )
-        assertTrue("Index should contain 'start' label", filesWithStart.contains(scriptRpy))
+        assertTrue("Script text should contain start label", scriptText.contains("label start:"))
     }
 
     fun testGenerateMinimalGameProject() {

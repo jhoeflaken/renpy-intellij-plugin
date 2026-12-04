@@ -169,5 +169,13 @@
             <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
             <add-to-group group-id="EditorPopupMenu" anchor="last"/>
         </action>
+        <action id="RenPy.ChangeGuiColor"
+                class="io.mayasoft.renpy.actions.RenPyChangeGuiColorAction"
+                text="Change Ren'Py GUI Colors..."
+                description="Update the GUI color scheme and theme assets for the current Ren'Py project"
+                icon="io.mayasoft.renpy.RenPyIcons.FILE">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
     </actions>
 </idea-plugin>

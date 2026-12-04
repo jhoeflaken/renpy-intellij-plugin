@@ -24,6 +24,7 @@ private val TRANSFORM_NAME_TOKENS = setOf(
 
 private fun isTransformName(type: IElementType?) = type in TRANSFORM_NAME_TOKENS
 
+@Suppress("CompanionObjectInExtension", "DuplicatedCode")
 class RenPyTransformIndex : ScalarIndexExtension<String>() {
     override fun getName(): ID<String, Void> = NAME
     override fun getVersion(): Int = 1

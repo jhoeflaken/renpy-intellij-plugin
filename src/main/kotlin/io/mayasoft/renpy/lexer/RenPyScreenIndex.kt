@@ -24,6 +24,7 @@ private val SCREEN_NAME_TOKENS = setOf(
 
 private fun isScreenName(type: IElementType?) = type in SCREEN_NAME_TOKENS
 
+@Suppress("CompanionObjectInExtension", "DuplicatedCode")
 class RenPyScreenIndex : ScalarIndexExtension<String>() {
     override fun getName(): ID<String, Void> = NAME
     override fun getVersion(): Int = 1

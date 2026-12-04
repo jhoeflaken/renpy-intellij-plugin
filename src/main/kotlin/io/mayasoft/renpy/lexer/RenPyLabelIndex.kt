@@ -25,6 +25,7 @@ private val NAME_TOKENS = setOf(
 
 private fun isName(type: IElementType?) = type in NAME_TOKENS
 
+@Suppress("CompanionObjectInExtension", "DuplicatedCode")
 class RenPyLabelIndex : ScalarIndexExtension<String>() {
     override fun getName(): ID<String, Void> = NAME
     override fun getVersion(): Int = 5
