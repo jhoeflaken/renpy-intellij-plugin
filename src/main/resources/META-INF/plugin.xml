@@ -75,6 +75,12 @@
                          level="WARNING"
                          implementationClass="io.mayasoft.renpy.inspections.RenPyUnresolvedAssetInspection"/>
         <localInspection language="RenPy"
+                         key="inspection.renpy.unresolved.speaker.display.name"
+                         groupKey="inspection.renpy.group.name"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="io.mayasoft.renpy.inspections.RenPyUnresolvedSpeakerInspection"/>
+        <localInspection language="RenPy"
                          key="inspection.renpy.unreachable.label.display.name"
                          groupKey="inspection.renpy.group.name"
                          enabledByDefault="true"
@@ -170,6 +176,15 @@
                 icon="io.mayasoft.renpy.RenPyIcons.FILE">
             <add-to-group group-id="EditorPopupMenu" anchor="first"/>
             <add-to-group group-id="RunMenu" anchor="last"/>
+        </action>
+        <action id="RenPy.ClearDiagnostics"
+                class="io.mayasoft.renpy.actions.RenPyClearDiagnosticsAction"
+                icon="io.mayasoft.renpy.RenPyIcons.FILE">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="RunMenu" anchor="last"/>
+            <keyboard-shortcut first-keystroke="control alt shift X" keymap="$default"/>
         </action>
     </actions>
 </idea-plugin>

@@ -9,6 +9,7 @@ import com.intellij.execution.process.ProcessTerminatedListener
 import com.intellij.execution.runners.ExecutionEnvironment
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.util.execution.ParametersListUtil
+import io.mayasoft.renpy.diagnostics.RenPyDiagnosticsUtil
 import io.mayasoft.renpy.project.sdk.RenPyProjectSdkSettings
 import io.mayasoft.renpy.project.sdk.RenPySdkUtil
 import java.io.File
@@ -23,6 +24,10 @@ class RenPyRunProfileState(
     }
 
     override fun startProcess(): ProcessHandler {
+        val gameDir = configuration.gameDirectory?.takeIf { it.isNotBlank() }
+            ?: environment.project.basePath
+        RenPyDiagnosticsUtil.clearDiagnosticFiles(environment.project, gameDir)
+
         val commandLine = createCommandLine()
         val handler = KillableColoredProcessHandler(commandLine)
         ProcessTerminatedListener.attach(handler)

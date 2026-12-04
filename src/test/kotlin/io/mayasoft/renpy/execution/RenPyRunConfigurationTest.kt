@@ -5,7 +5,6 @@ import com.intellij.execution.configurations.RuntimeConfigurationException
 import com.intellij.execution.executors.DefaultRunExecutor
 import com.intellij.execution.runners.ExecutionEnvironmentBuilder
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import io.mayasoft.renpy.project.sdk.RenPyProjectSdkSettings
 import java.io.File
 
 class RenPyRunConfigurationTest : BasePlatformTestCase() {
@@ -47,9 +46,8 @@ class RenPyRunConfigurationTest : BasePlatformTestCase() {
         val config = RenPyRunConfiguration(project, type.runGameFactory, "Test Run")
         config.gameDirectory = project.basePath
 
-        // No SDK configured -> should throw RuntimeConfigurationException
-        RenPyProjectSdkSettings.getInstance(project).sdkPath = null
-        config.sdkPath = null
+        // Invalid SDK path -> should throw RuntimeConfigurationException
+        config.sdkPath = "/non/existent/invalid/sdk/path"
 
         assertThrows(RuntimeConfigurationException::class.java) {
             config.checkConfiguration()
@@ -78,5 +76,18 @@ class RenPyRunConfigurationTest : BasePlatformTestCase() {
         assertTrue(commandLine.parametersList.parameters.contains("run"))
         assertTrue(commandLine.parametersList.parameters.contains("--warp"))
         assertTrue(commandLine.parametersList.parameters.contains("10"))
+    }
+
+    fun testRunStateClearsDiagnostics() {
+        val tracebackFile = myFixture.addFileToProject("traceback.txt", "old traceback")
+        val errorsFile = myFixture.addFileToProject("errors.txt", "old error")
+
+        assertTrue(tracebackFile.virtualFile.isValid)
+        assertTrue(errorsFile.virtualFile.isValid)
+
+        val cleared = io.mayasoft.renpy.diagnostics.RenPyDiagnosticsUtil.clearDiagnosticFiles(project)
+        assertEquals(2, cleared)
+        assertFalse(tracebackFile.virtualFile.isValid && tracebackFile.virtualFile.length > 0)
+        assertFalse(errorsFile.virtualFile.isValid && errorsFile.virtualFile.length > 0)
     }
 }

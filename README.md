@@ -487,7 +487,8 @@ Launch an interactive sandbox IDE instance with the plugin pre-installed:
 
 ## 🗺️ Roadmap & Documentation
 
-For detailed milestone planning and historical sprint notes, see the [Documentation](docs/):
+For detailed guides, milestone planning, and publishing workflows, see the [Documentation](docs/):
+- [Publishing, Local Development & Testing Guide](docs/publishing-and-local-development-guide.md)
 - [Implementatieplan (Complete Sprint Roadmap)](docs/implementatieplan-volledige-renpy-plugin.md)
 - [Versiematrix & Testproject](docs/versiematrix.md)
 - [Scanner & Lexer Architectuur](docs/scanner-vergelijking.md)

@@ -10,16 +10,24 @@ import com.intellij.openapi.progress.ProgressManager
 import com.intellij.openapi.project.DumbService
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.patterns.PlatformPatterns
+import com.intellij.psi.PsiComment
 import com.intellij.psi.PsiManager
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.PsiTreeUtil
 import com.intellij.util.ProcessingContext
 import com.intellij.util.indexing.FileBasedIndex
 import io.mayasoft.renpy.RenPyIcons
+import io.mayasoft.renpy.inspections.BUILTIN_SPEAKERS
 import io.mayasoft.renpy.lexer.RenPyStoreIndex
-import io.mayasoft.renpy.psi.RenPySayStatement
-import io.mayasoft.renpy.psi.RenPyStoreReference
+import io.mayasoft.renpy.lexer.RenPyTypes
+import io.mayasoft.renpy.psi.RenPyLabelReference
+import io.mayasoft.renpy.psi.RenPyScreenReference
+import io.mayasoft.renpy.psi.RenPyTransformReference
 
+/**
+ * Provides autocompletion for Ren'Py store definitions (characters, `define`, `default`, and `$` variables)
+ * and built-in dialogue speakers at statement level, dialogue positions, and expressions.
+ */
 class RenPyStoreCompletionContributor : CompletionContributor() {
     init {
         extend(CompletionType.BASIC, PlatformPatterns.psiElement(), object : CompletionProvider<CompletionParameters>() {
@@ -33,10 +41,12 @@ class RenPyStoreCompletionContributor : CompletionContributor() {
                 val project = file.project
                 if (DumbService.isDumb(project)) return
 
-                val inSay = PsiTreeUtil.getParentOfType(position, RenPySayStatement::class.java, false) != null ||
-                        PsiTreeUtil.getParentOfType(position, RenPyStoreReference::class.java, false) != null
-
-                if (!inSay) return
+                // Do not trigger inside comments, string literals, or dedicated label/screen/transform references
+                if (PsiTreeUtil.getParentOfType(position, PsiComment::class.java, false) != null) return
+                if (PsiTreeUtil.getParentOfType(position, RenPyLabelReference::class.java, false) != null) return
+                if (PsiTreeUtil.getParentOfType(position, RenPyScreenReference::class.java, false) != null) return
+                if (PsiTreeUtil.getParentOfType(position, RenPyTransformReference::class.java, false) != null) return
+                if (position.node.elementType == RenPyTypes.STRING) return
 
                 val current = storesIn(file)
                 val index = FileBasedIndex.getInstance()
@@ -90,6 +100,17 @@ class RenPyStoreCompletionContributor : CompletionContributor() {
                     if (virtualFile == file.originalFile.virtualFile) continue
                     val other = manager.findFile(virtualFile) as? RenPyFile ?: continue
                     collect(storesIn(other))
+                }
+
+                for (builtin in BUILTIN_SPEAKERS) {
+                    if (seen.add(builtin) && result.prefixMatcher.prefixMatches(builtin)) {
+                        result.addElement(
+                            LookupElementBuilder.create(builtin)
+                                .withIcon(RenPyIcons.FILE)
+                                .withTypeText("Built-in speaker", true)
+                                .withBoldness(true)
+                        )
+                    }
                 }
             }
         })
