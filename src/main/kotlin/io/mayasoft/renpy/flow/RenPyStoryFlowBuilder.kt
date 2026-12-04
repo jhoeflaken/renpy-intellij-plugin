@@ -198,7 +198,14 @@ object RenPyStoryFlowBuilder {
             val labelStatements = PsiTreeUtil.findChildrenOfType(file, RenPyLabelStatement::class.java)
 
             for (labelStmt in labelStatements) {
+                // Ignore UI label displayables nested inside screens, transforms, or styles
+                if (PsiTreeUtil.getParentOfType(labelStmt, RenPyScreenStatement::class.java) != null) continue
+                if (PsiTreeUtil.getParentOfType(labelStmt, RenPyTransformStatement::class.java) != null) continue
+                if (PsiTreeUtil.getParentOfType(labelStmt, RenPyStyleStatement::class.java) != null) continue
+
                 val labelName = labelStmt.labelDeclaration.text.trim()
+                if (labelName == "_" || labelName.isBlank() || labelName.startsWith("\"") || labelName.startsWith("'")) continue
+
                 val isEntry = labelName in setOf("start", "splashscreen", "main_menu", "after_load")
                 val nodeId = "label_$labelName"
 

@@ -136,11 +136,9 @@ object RenPyProjectScaffolder {
                 // script.rpy
                 val scriptFile = gameDir.findOrCreateChildData(this, "script.rpy")
                 val rawScriptTemplate = loadResourceTemplate("script.rpy.template")
-                val scriptContent = if (rawScriptTemplate != null) {
-                    rawScriptTemplate
-                        .replace("You've created a new Ren'Py game.", "Welcome to ${settings.gameTitle}!")
-                } else {
-                    """
+                val scriptContent = rawScriptTemplate
+                    ?.replace("You've created a new Ren'Py game.", "Welcome to ${settings.gameTitle}!")
+                    ?: """
 # The script of the game goes in this file.
 
 # Declare characters used by this game.
@@ -161,19 +159,16 @@ label start:
 
     return
 """.trimIndent()
-                }
                 VfsUtil.saveText(scriptFile, scriptContent)
 
                 // options.rpy
                 val optionsFile = gameDir.findOrCreateChildData(this, "options.rpy")
                 val buildName = settings.gameTitle.lowercase().replace(" ", "_").replace(Regex("[^a-z0-9_]"), "").ifEmpty { "my_game" }
                 val optionsTemplate = loadResourceTemplate("options.rpy.template")
-                val optionsContent = if (optionsTemplate != null) {
-                    optionsTemplate
-                        .replace("define config.name = _(\"demo\")", "define config.name = _(\"${settings.gameTitle}\")")
-                        .replace("define build.name = \"demo\"", "define build.name = \"$buildName\"")
-                } else {
-                    """
+                val optionsContent = optionsTemplate
+                    ?.replace("define config.name = _(\"demo\")", "define config.name = _(\"${settings.gameTitle}\")")
+                    ?.replace("define build.name = \"demo\"", "define build.name = \"$buildName\"")
+                    ?: """
 # Configuration options for ${settings.gameTitle}
 
 define config.name = _("${settings.gameTitle}")
@@ -184,7 +179,6 @@ define config.has_sound = True
 define config.has_music = True
 define config.has_voice = True
 """.trimIndent()
-                }
                 VfsUtil.saveText(optionsFile, optionsContent)
 
                 if (settings.template == RenPyProjectTemplate.STANDARD_VN) {

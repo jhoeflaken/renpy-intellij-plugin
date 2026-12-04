@@ -4,6 +4,10 @@ import com.intellij.ui.JBColor
 import java.awt.*
 import java.awt.geom.RoundRectangle2D
 import javax.swing.JPanel
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.PI
 import kotlin.math.max
 
 /**
@@ -112,7 +116,7 @@ class RenPyStoryFlowCanvas(private val graph: StoryFlowGraph) : JPanel() {
             g2.draw(rect)
 
             // Label text
-            g2.color = JBColor(Color(0x1A, 0x1A, 0x1A), Color(0xF0, 0xF0, 0xF0))
+            g2.color = JBColor(0x1A1A1A, 0xF0F0F0)
             g2.font = font.deriveFont(Font.BOLD, 12f)
             val fm = g2.fontMetrics
             val text = truncateText(node.label, fm, nodeWidth - 20)
@@ -124,16 +128,16 @@ class RenPyStoryFlowCanvas(private val graph: StoryFlowGraph) : JPanel() {
 
     private fun drawArrowHead(g2: Graphics2D, x1: Int, y1: Int, x2: Int, y2: Int) {
         val arrowSize = 6
-        val angle = Math.atan2((y2 - y1).toDouble(), (x2 - x1).toDouble())
+        val angle = atan2((y2 - y1).toDouble(), (x2 - x1).toDouble())
         val xPoints = intArrayOf(
             x2,
-            (x2 - arrowSize * Math.cos(angle - Math.PI / 6)).toInt(),
-            (x2 - arrowSize * Math.cos(angle + Math.PI / 6)).toInt()
+            (x2 - arrowSize * cos(angle - PI / 6)).toInt(),
+            (x2 - arrowSize * cos(angle + PI / 6)).toInt()
         )
         val yPoints = intArrayOf(
             y2,
-            (y2 - arrowSize * Math.sin(angle - Math.PI / 6)).toInt(),
-            (y2 - arrowSize * Math.sin(angle + Math.PI / 6)).toInt()
+            (y2 - arrowSize * sin(angle - PI / 6)).toInt(),
+            (y2 - arrowSize * sin(angle + PI / 6)).toInt()
         )
         g2.fillPolygon(xPoints, yPoints, 3)
     }

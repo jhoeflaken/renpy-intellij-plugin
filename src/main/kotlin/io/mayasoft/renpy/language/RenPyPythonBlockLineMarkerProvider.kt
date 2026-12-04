@@ -5,7 +5,6 @@ import com.intellij.codeInsight.daemon.LineMarkerProvider
 import com.intellij.openapi.editor.markup.GutterIconRenderer
 import com.intellij.psi.PsiElement
 import io.mayasoft.renpy.RenPyIcons
-import io.mayasoft.renpy.lexer.RenPyTypes
 import io.mayasoft.renpy.psi.RenPyPythonStatement
 
 /**
@@ -21,7 +20,6 @@ class RenPyPythonBlockLineMarkerProvider : LineMarkerProvider {
             ?: element.parent?.parent as? RenPyPythonStatement
             ?: return null
 
-        // Only place marker on the python keyword itself
         val firstLeaf = getFirstLeaf(stmt)
         if (element != firstLeaf && element.node.elementType.toString() != "PYTHON" && element.text != "python") return null
 
@@ -29,10 +27,10 @@ class RenPyPythonBlockLineMarkerProvider : LineMarkerProvider {
             element,
             element.textRange,
             RenPyIcons.PYTHON,
-            { "Ren'Py Python Block" },
+            { "Ren'Py python block" },
             null,
             GutterIconRenderer.Alignment.LEFT,
-            { "Ren'Py Python Block" }
+            { "Ren'Py python block" }
         )
     }
 

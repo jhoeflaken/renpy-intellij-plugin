@@ -37,6 +37,9 @@ class RenPyUnreachableLabelInspection : LocalInspectionTool() {
                     if (labelName.startsWith(".") || labelName.startsWith("_") || labelName in KNOWN_ENTRY_POINTS) {
                         return
                     }
+                    if (com.intellij.psi.util.PsiTreeUtil.getParentOfType(element, io.mayasoft.renpy.psi.RenPyScreenStatement::class.java) != null) {
+                        return
+                    }
 
                     val query = ReferencesSearch.search(element, GlobalSearchScope.projectScope(element.project))
                     val hasReferences = query.findFirst() != null

@@ -21,7 +21,7 @@ class RenPyPythonBlockLineMarkerProviderTest : BasePlatformTestCase() {
         )
 
         val gutters = myFixture.findAllGutters()
-        val pythonGutters = gutters.filter { it.tooltipText?.contains("Ren'Py Python Block") == true }
+        val pythonGutters = gutters.filter { it.tooltipText?.contains("Python Block", ignoreCase = true) == true }
         assertEquals(2, pythonGutters.size)
     }
 }

@@ -42,7 +42,7 @@ class RenPyEnterHandler : EnterHandlerDelegateAdapter() {
 
         val prevIndent = prevLineText.takeWhile { it == ' ' || it == '\t' }
         val targetIndent = if (trimmedPrev.endsWith(":") && !trimmedPrev.startsWith("#")) {
-            prevIndent + "    "
+            "$prevIndent    "
         } else {
             prevIndent
         }

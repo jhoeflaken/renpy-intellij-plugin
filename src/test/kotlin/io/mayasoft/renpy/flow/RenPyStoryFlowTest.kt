@@ -93,4 +93,36 @@ class RenPyStoryFlowTest : BasePlatformTestCase() {
         assertTrue(nodeIds.contains("label_chapter_2"))
         assertTrue(nodeIds.contains("label_ending"))
     }
+
+    fun testScreenLabelDisplayablesAreExcludedFromStoryFlow() {
+        val file = myFixture.configureByText(
+            "screens.rpy",
+            """
+            screen game_menu(title, scroll=None):
+                vbox:
+                    label title
+                    label "[config.name!t]"
+                    label _("Enter")
+                    label _("Left Click")
+                    label "Static Title"
+                    
+            label start:
+                "Game starts here."
+                jump chapter_1
+                
+            label chapter_1:
+                "Chapter 1."
+                return
+            """.trimIndent()
+        ) as RenPyFile
+
+        val graph = RenPyStoryFlowBuilder.buildFromFile(file)
+        assertNotNull(graph)
+        val nodeIds = graph.nodes.map { it.id }
+        assertTrue(nodeIds.contains("label_start"))
+        assertTrue(nodeIds.contains("label_chapter_1"))
+        assertFalse("Should not include in-screen translation label _", nodeIds.contains("label__"))
+        assertFalse("Should not include title label displayable", nodeIds.contains("label_title"))
+        assertEquals(2, graph.nodes.size)
+    }
 }

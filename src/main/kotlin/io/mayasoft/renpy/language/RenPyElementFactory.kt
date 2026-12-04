@@ -4,7 +4,6 @@ import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFileFactory
 import com.intellij.psi.util.PsiTreeUtil
-import io.mayasoft.renpy.psi.RenPyLabelDeclaration
 import io.mayasoft.renpy.psi.RenPyLabelStatement
 
 object RenPyElementFactory {

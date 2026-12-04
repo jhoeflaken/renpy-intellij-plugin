@@ -13,7 +13,6 @@ import com.intellij.psi.util.PsiTreeUtil
 import io.mayasoft.renpy.execution.RenPyRunConfiguration
 import io.mayasoft.renpy.execution.findRenPyRunConfigurationType
 import io.mayasoft.renpy.i18n.MessageBundle
-import io.mayasoft.renpy.language.RenPyFile
 import io.mayasoft.renpy.psi.RenPyLabelDeclaration
 import io.mayasoft.renpy.psi.RenPyLabelStatement
 
