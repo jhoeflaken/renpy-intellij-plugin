@@ -8,12 +8,13 @@ import io.mayasoft.renpy.RenPyIcons
 class RenPyProjectGeneratorTest : BasePlatformTestCase() {
 
     fun testGeneratorIsRegistered() {
-        val ep = com.intellij.openapi.extensions.ExtensionPointName.create<DirectoryProjectGenerator<*>>("com.intellij.directoryProjectGenerator")
-        val renpyGenerator = ep.extensionList.filterIsInstance<RenPyProjectGenerator>().firstOrNull()
+        val extensionArea = com.intellij.openapi.application.ApplicationManager.getApplication().extensionArea
+        val ep = extensionArea.getExtensionPointIfRegistered<DirectoryProjectGenerator<*>>("com.intellij.directoryProjectGenerator")
+        val renpyGenerator = ep?.extensions?.filterIsInstance<RenPyProjectGenerator>()?.firstOrNull()
 
         assertNotNull("RenPyProjectGenerator should be registered as directoryProjectGenerator", renpyGenerator)
-        assertEquals("Ren'Py Visual Novel", renpyGenerator?.getName())
-        assertEquals(RenPyIcons.PROJECT, renpyGenerator?.getLogo())
+        assertEquals("Ren'Py Visual Novel", renpyGenerator?.name)
+        assertEquals(RenPyIcons.PROJECT, renpyGenerator?.logo)
         assertNotNull(renpyGenerator?.createPeer())
     }
 
