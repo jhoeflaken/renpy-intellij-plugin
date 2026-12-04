@@ -2,7 +2,6 @@ package io.mayasoft.renpy.actions
 
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import io.mayasoft.renpy.language.RenPyFile
 
 class RenPyWarpToLabelActionTest : BasePlatformTestCase() {
 

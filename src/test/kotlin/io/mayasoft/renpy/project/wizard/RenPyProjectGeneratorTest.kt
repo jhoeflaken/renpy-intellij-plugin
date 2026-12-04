@@ -1,7 +1,6 @@
 package io.mayasoft.renpy.project.wizard
 
 import com.intellij.openapi.vfs.VfsUtil
-import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.platform.DirectoryProjectGenerator
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import io.mayasoft.renpy.RenPyIcons

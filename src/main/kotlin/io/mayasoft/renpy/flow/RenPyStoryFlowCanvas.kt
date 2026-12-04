@@ -119,7 +119,9 @@ class RenPyStoryFlowCanvas(private val graph: StoryFlowGraph) : JPanel() {
             g2.color = JBColor(0x1A1A1A, 0xF0F0F0)
             g2.font = font.deriveFont(Font.BOLD, 12f)
             val fm = g2.fontMetrics
-            val text = truncateText(node.label, fm, nodeWidth - 20)
+            val text = context(nodeWidth - 20) {
+                truncateText(node.label, fm)
+            }
             val textX = pt.x + (nodeWidth - fm.stringWidth(text)) / 2
             val textY = pt.y + ((nodeHeight - fm.height) / 2) + fm.ascent
             g2.drawString(text, textX, textY)
@@ -142,7 +144,8 @@ class RenPyStoryFlowCanvas(private val graph: StoryFlowGraph) : JPanel() {
         g2.fillPolygon(xPoints, yPoints, 3)
     }
 
-    private fun truncateText(text: String, fm: FontMetrics, maxWidth: Int): String {
+    context(maxWidth: Int)
+    private fun truncateText(text: String, fm: FontMetrics): String {
         if (fm.stringWidth(text) <= maxWidth) return text
         var truncated = text
         while (truncated.isNotEmpty() && fm.stringWidth("$truncated...") > maxWidth) {

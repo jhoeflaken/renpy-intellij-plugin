@@ -1,15 +1,8 @@
 package io.mayasoft.renpy.launcher
 
 import com.intellij.execution.RunManager
-import com.intellij.openapi.actionSystem.AnActionEvent
-import com.intellij.openapi.actionSystem.Presentation
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
-import io.mayasoft.renpy.actions.RenPyConfigureLauncherAction
-import io.mayasoft.renpy.actions.RenPyDistributeAction
 import io.mayasoft.renpy.execution.RenPyRunConfiguration
-import io.mayasoft.renpy.execution.RenPyRunConfigurationType
-import java.io.File
-
 import io.mayasoft.renpy.execution.findRenPyRunConfigurationType
 
 class RenPyLauncherAndDistributeTest : BasePlatformTestCase() {
